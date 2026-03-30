@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP APP · CTR Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#F1F5F9; --surf:#fff; --surf2:#F8FAFC;
+  --bdr:#E2E8F0; --bdr2:#CBD5E0;
+  --txt:#0F172A; --txt2:#475569; --txt3:#94A3B8;
+  --brand:#0F2744; --brand2:#1E3A5F;
+  --acc:#2563EB; --acc-lt:#EFF6FF;
+  --v-bg:#EFF6FF; --v-txt:#1D4ED8; --v-bdr:#DBEAFE;
+  --c-bg:#F0FDF4; --c-txt:#15803D; --c-bdr:#DCFCE7;
+  --r-bg:#FFF7ED; --r-txt:#C2410C; --r-bdr:#FED7AA;
+  --cA:#2563EB; --cA-lt:#EFF6FF;
+  --cB:#7C3AED; --cB-lt:#F5F3FF;
+  --grn:#16A34A; --amb:#D97706; --red:#DC2626;
+  --sh:0 1px 3px rgba(0,0,0,.08);
+  --sh2:0 4px 16px rgba(0,0,0,.10);
+  --HH:52px; --TH:52px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:13px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bdr)}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--txt3)}
+
+/* ─ HEADER ─────────────────────────────────── */
+.hdr{
+  height:var(--HH);background:var(--brand);
+  display:flex;align-items:center;gap:14px;padding:0 20px;
+  position:sticky;top:0;z-index:300;
+  box-shadow:0 2px 8px rgba(0,0,0,.3)
+}
+.logo{font-size:17px;font-weight:800;letter-spacing:-.5px;color:#fff}
+.logo em{color:#38BDF8;font-style:normal}
+.hdiv{width:1px;height:22px;background:rgba(255,255,255,.15)}
+.hsub{font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.hr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.fchip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:5px;padding:4px 10px;font-size:11px;font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.7);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:11px;font-weight:600;padding:5px 12px;border-radius:5px;cursor:pointer;font-family:inherit;transition:.15s}
+.hbtn:hover{background:rgba(255,255,255,.2)}
+.hbtn-export{background:rgba(16,163,127,.25);border:1px solid rgba(16,163,127,.6);color:#6EE7B7;font-size:11px;font-weight:700;padding:5px 14px;border-radius:5px;cursor:pointer;font-family:inherit;transition:.15s;display:flex;align-items:center;gap:5px}
+.hbtn-export:hover{background:rgba(16,163,127,.4);color:#A7F3D0}
+.hbtn-export.working{opacity:.6;pointer-events:none}
+/* export dropdown */
+.exp-wrap{position:relative}
+.exp-menu{
+  position:absolute;top:calc(100% + 6px);right:0;
+  background:#fff;border:1px solid var(--bdr2);border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,.15);
+  min-width:210px;overflow:hidden;z-index:999
+}
+.exp-opt{
+  display:flex;flex-direction:column;align-items:flex-start;
+  width:100%;padding:10px 14px;border:none;background:transparent;
+  cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;
+  color:#0F172A;gap:2px;transition:background .12s;text-align:left;
+  border-bottom:1px solid #F1F5F9
+}
+.exp-opt:last-child{border-bottom:none}
+.exp-opt:hover{background:#F8FAFC}
+.exp-opt span{font-size:10px;font-weight:400;color:#94A3B8}
+
+/* ─ UPLOAD ──────────────────────────────────── */
+#upload{min-height:calc(100vh - var(--HH));display:flex;align-items:center;justify-content:center;padding:40px 16px}
+.upc{background:var(--surf);border:2px dashed var(--bdr2);border-radius:18px;padding:60px 72px;text-align:center;max-width:500px;width:100%;box-shadow:var(--sh2);transition:.2s;cursor:pointer}
+.upc:hover,.upc.drag{border-color:var(--acc);box-shadow:0 0 0 4px rgba(37,99,235,.08),var(--sh2);transform:translateY(-2px)}
+.uico{font-size:48px;margin-bottom:18px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.uttl{font-size:20px;font-weight:800;margin-bottom:8px}
+.udsc{font-size:12px;color:var(--txt2);line-height:1.7}
+.udsc strong{color:var(--acc)}
+.ubtn{margin-top:24px;background:var(--acc);color:#fff;font-family:inherit;font-size:12px;font-weight:700;padding:10px 26px;border-radius:7px;border:none;cursor:pointer;transition:.15s;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.ubtn:hover{background:#1D4ED8;transform:translateY(-1px)}
+.umeta{margin-top:12px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--txt3)}
+#finput{display:none}
+
+/* ─ DASH ────────────────────────────────────── */
+#dash{display:none;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─ KPI STRIP ───────────────────────────────── */
+.kpis{background:var(--brand);display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid rgba(255,255,255,.08)}
+.kpi{padding:14px 20px;border-right:1px solid rgba(255,255,255,.08);position:relative}
+.kpi:last-child{border-right:none}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi:nth-child(1)::before{background:#38BDF8}
+.kpi:nth-child(2)::before{background:#4ADE80}
+.kpi:nth-child(3)::before{background:#FCD34D}
+.kpi:nth-child(4)::before{background:#F9A8D4}
+.kpi-l{font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:4px;font-family:'JetBrains Mono',monospace}
+.kpi-v{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.kpi:nth-child(1) .kpi-v{color:#60A5FA}
+.kpi:nth-child(2) .kpi-v{color:#4ADE80}
+.kpi:nth-child(3) .kpi-v{color:#FCD34D}
+.kpi:nth-child(4) .kpi-v{color:#F9A8D4}
+.kpi-s{font-size:10px;color:rgba(255,255,255,.3);margin-top:3px}
+
+/* ─ TOOLBAR ─────────────────────────────────── */
+.toolbar{
+  background:var(--surf);border-bottom:1px solid var(--bdr);
+  padding:0 20px;display:flex;align-items:center;gap:0;
+  position:sticky;top:var(--HH);z-index:200;
+  box-shadow:var(--sh);height:var(--TH);flex-wrap:nowrap;overflow-x:auto
+}
+.ts{display:flex;align-items:center;gap:7px;padding:0 14px 0 0;border-right:1px solid var(--bdr);flex-shrink:0;height:100%}
+.ts:first-child{padding-left:0}
+.ts:last-child{border-right:none;margin-left:auto}
+.tl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--txt3);white-space:nowrap}
+.tsel{border:1.5px solid var(--bdr2);background:var(--surf);color:var(--txt);font-family:inherit;font-size:12px;font-weight:600;padding:5px 8px;border-radius:6px;cursor:pointer;outline:none;transition:.15s;min-width:120px}
+.tsel:hover,.tsel:focus{border-color:var(--acc)}
+.tinp{border:1.5px solid var(--bdr2);background:var(--surf);color:var(--txt);font-family:'JetBrains Mono',monospace;font-size:11px;padding:5px 8px;border-radius:6px;outline:none;transition:.15s;width:160px}
+.tinp::placeholder{color:var(--txt3)}
+.tinp:focus{border-color:var(--acc)}
+.dr{display:flex;align-items:center;gap:5px}
+.drs{border:1.5px solid var(--bdr2);background:var(--surf);color:var(--txt);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:5px 7px;border-radius:6px;cursor:pointer;outline:none;transition:.15s}
+.drs:hover,.drs:focus{border-color:var(--acc)}
+.dra{font-size:11px;color:var(--txt3);font-weight:700}
+.sgrp{display:flex;gap:3px}
+.sbtn{background:var(--surf2);border:1.5px solid var(--bdr);color:var(--txt2);font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;cursor:pointer;transition:.12s;font-family:inherit;white-space:nowrap}
+.sbtn:hover:not(.on){border-color:var(--acc);color:var(--acc)}
+.sbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.cbtn{display:flex;align-items:center;gap:6px;background:var(--surf2);border:1.5px solid var(--bdr);color:var(--txt2);font-size:11px;font-weight:700;padding:5px 11px;border-radius:6px;cursor:pointer;transition:.15s;font-family:inherit;white-space:nowrap}
+.cbtn:hover{border-color:var(--cB);color:var(--cB)}
+.cbtn.on{background:#F5F3FF;border-color:var(--cB);color:var(--cB)}
+.cdot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.rchip{background:var(--surf2);border:1px solid var(--bdr);border-radius:14px;padding:3px 10px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--txt3);white-space:nowrap}
+.rchip strong{color:var(--acc)}
+
+/* ─ COMPARE BAR ────────────────────────────── */
+.cbar{background:var(--surf);border-bottom:2px solid var(--bdr);padding:8px 20px;display:none;align-items:center;gap:12px;flex-wrap:wrap}
+.cper{display:flex;align-items:center;gap:8px;background:var(--surf2);border-radius:8px;padding:6px 14px;border:2px solid var(--bdr)}
+.cper.pa{border-color:var(--cA)}
+.cper.pb{border-color:var(--cB)}
+.cplbl{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.cper.pa .cplbl{color:var(--cA)}
+.cper.pb .cplbl{color:var(--cB)}
+.cpdr{display:flex;align-items:center;gap:5px}
+.cpds{border:1.5px solid var(--bdr2);background:var(--surf);color:var(--txt);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:4px 7px;border-radius:5px;cursor:pointer;outline:none}
+.cper.pa .cpds:focus{border-color:var(--cA)}
+.cper.pb .cpds:focus{border-color:var(--cB)}
+.chint{font-size:11px;color:var(--txt3);background:var(--surf2);border:1px solid var(--bdr);border-radius:6px;padding:5px 12px}
+.cleg{display:flex;gap:12px;margin-left:auto}
+.cli{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--txt2)}
+.cld{width:10px;height:10px;border-radius:2px}
+
+/* ─ TABLE WRAPPER ───────────────────────────── */
+.twrap{overflow:auto;height:calc(100vh - var(--HH) - var(--TH) - 63px)}
+.twrap.wcmp{height:calc(100vh - var(--HH) - var(--TH) - 63px - 50px)}
+
+table{border-collapse:collapse;width:max-content;min-width:100%}
+
+/* ─ THEAD ───────────────────────────────────── */
+thead{position:sticky;top:0;z-index:80}
+
+/* row-1: date group */
+th.th-sticky{
+  position:sticky;left:0;z-index:90;
+  background:var(--brand);text-align:left;
+  padding:7px 14px;min-width:260px;max-width:260px;
+  border-right:1px solid rgba(56,189,248,.5);
+  font-size:11px;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.3px;
+  cursor:pointer;transition:.15s
+}
+th.th-sticky:hover{background:var(--brand2)}
+th.th-date{
+  background:var(--brand);color:rgba(255,255,255,.85);
+  font-size:10px;font-weight:700;letter-spacing:.4px;
+  padding:7px 0;text-align:center;
+  border-right:2px solid rgba(255,255,255,.1);
+  white-space:nowrap;min-width:228px
+}
+th.th-date.avg{background:var(--brand2);min-width:160px;border-right:3px solid rgba(255,255,255,.2)}
+th.th-date.cmp-a{background:#1A3A7A;border-bottom:3px solid var(--cA)}
+th.th-date.cmp-b{background:#3B1F7A;border-bottom:3px solid var(--cB)}
+th.th-date.cmp-d{background:#374151;min-width:228px}
+
+/* row-2: sub labels */
+.subrow th{
+  background:var(--brand2);font-size:9px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;
+  padding:5px 8px;text-align:right;
+  border-right:1px solid rgba(255,255,255,.07);
+  border-bottom:2px solid rgba(56,189,248,.4);
+  white-space:nowrap;cursor:pointer;user-select:none;transition:.15s
+}
+.subrow th:hover{background:#2C4E74}
+.subrow th.son{background:var(--acc)}
+.subrow .sv{color:#93C5FD}
+.subrow .sc{color:#86EFAC}
+.subrow .sr{color:#FCD34D;font-weight:800}
+.subrow .sdelta{color:#FCA5A5}
+.subrow th.ths2{
+  position:sticky;left:0;z-index:90;
+  background:var(--brand2);text-align:left;padding:5px 14px;
+  border-right:1px solid rgba(56,189,248,.4);
+  min-width:260px;max-width:260px
+}
+.subrow th.ths2.son{background:var(--acc)}
+
+/* ─ TBODY ───────────────────────────────────── */
+tbody tr{border-bottom:1px solid var(--bdr)}
+tbody tr:last-child{border-bottom:2px solid var(--bdr2)}
+tbody tr:hover{filter:brightness(.97)}
+tbody tr:nth-child(even){background:#FAFBFD}
+
+/* sticky name */
+.tdn{
+  position:sticky;left:0;z-index:20;
+  background:#fff;
+  padding:0 10px;
+  min-width:260px;max-width:260px;
+  border-right:1px solid var(--bdr2);
+  vertical-align:middle;
+  /* flex so handle/cb/name sit side by side */
+  display:flex;align-items:center;
+}
+tbody tr:nth-child(even) .tdn{ background:#FAFBFD; }
+.rk{ display:none; }
+.med{ display:none; }
+.nm{
+  font-size:11px;font-weight:600;color:var(--txt);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin:0;line-height:1;flex:1;min-width:0;
+  padding:6px 0;
+}
+.pg{ display:none; }
+
+/* drag handle — hidden by default, shown in arrange mode */
+.drag-handle{
+  display:none;
+  align-items:center;justify-content:center;
+  width:14px;min-width:14px;cursor:grab;
+  color:#B0BEC5;font-size:13px;letter-spacing:-2px;
+  flex-shrink:0;user-select:none;margin-right:4px;
+}
+.drag-handle:active{cursor:grabbing}
+/* checkbox — hidden by default, shown in arrange mode */
+.row-cb{
+  display:none;
+  width:13px;height:13px;min-width:13px;
+  cursor:pointer;accent-color:var(--acc);
+  flex-shrink:0;margin-right:6px;
+}
+/* when tbody has arrange-on class, show controls */
+tbody.arrange-on .drag-handle{ display:inline-flex; }
+tbody.arrange-on .row-cb{ display:block; }
+
+/* ─ DATA CELLS — flat individual tds per column ─ */
+/* shared base */
+.td-v,.td-c,.td-r,
+.td-cmpA-v,.td-cmpA-c,.td-cmpA-r,
+.td-cmpB-v,.td-cmpB-c,.td-cmpB-r,
+.td-delta{
+  padding:5px 10px;
+  text-align:right;
+  white-space:nowrap;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  vertical-align:middle;
+}
+
+/* Views column — blue tint */
+.td-v        { background:var(--v-bg);  border-right:1px solid var(--v-bdr); }
+.td-cmpA-v   { background:#EFF6FF;      border-right:1px solid #DBEAFE; }
+.td-cmpB-v   { background:#F5F3FF;      border-right:1px solid #EDE9FE; }
+tr:nth-child(even) .td-v      { background:#E5EFFF; }
+tr:nth-child(even) .td-cmpA-v { background:#E0ECFF; }
+tr:nth-child(even) .td-cmpB-v { background:#EAE4FF; }
+
+/* Clicks column — green tint */
+.td-c        { background:var(--c-bg);  border-right:1px solid var(--c-bdr); }
+.td-cmpA-c   { background:#F0FDF4;      border-right:1px solid #DCFCE7; }
+.td-cmpB-c   { background:#F0FDF4;      border-right:1px solid #DCFCE7; }
+tr:nth-child(even) .td-c      { background:#E4F9ED; }
+tr:nth-child(even) .td-cmpA-c { background:#E4F9ED; }
+tr:nth-child(even) .td-cmpB-c { background:#E4F9ED; }
+
+/* CTR column — amber tint + right group border */
+.td-r        { background:var(--r-bg);  border-right:2px solid var(--bdr2); }
+.td-cmpA-r   { background:#FFF7ED;      border-right:2px solid #FED7AA; }
+.td-cmpB-r   { background:#FEF3C7;      border-right:2px solid #FDE68A; }
+tr:nth-child(even) .td-r      { background:#FFF0E0; }
+tr:nth-child(even) .td-cmpA-r { background:#FFF0E0; }
+tr:nth-child(even) .td-cmpB-r { background:#FFF0D0; }
+
+/* Average group — slightly darker right border */
+.td-avg      { opacity:.85; }
+.td-avg-last { background:var(--r-bg); border-right:3px solid var(--bdr2); opacity:.85; }
+tr:nth-child(even) .td-avg-last { background:#FFF0E0; }
+
+/* Delta column */
+.td-delta    { background:#F1F5F9; border-right:1px solid var(--bdr); }
+tr:nth-child(even) .td-delta { background:#E8EDF5; }
+
+/* number colours */
+.nv  { font-weight:600; color:var(--v-txt); }
+.nc  { font-weight:600; color:var(--c-txt); }
+.nr  { font-weight:700; }
+.nz  { font-weight:400; color:var(--txt3);  font-size:10px; }
+.nbv { font-weight:600; color:#5B21B6; }
+.hot { color:var(--grn); }
+.mid { color:var(--amb); }
+.low { color:var(--red); }
+.nul { color:var(--txt3); font-weight:400; font-size:10px; }
+.dp  { color:var(--grn); font-weight:700; }
+.dn  { color:var(--red);  font-weight:700; }
+.dz  { color:var(--txt3); }
+
+/* empty */
+.empty{padding:60px;text-align:center;color:var(--txt3)}
+.empty .ei{font-size:40px;margin-bottom:10px}
+.empty p{font-size:14px;font-weight:600}
+
+/* toast / spin */
+.toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:var(--txt);color:#fff;font-size:12px;font-weight:600;padding:9px 16px;border-radius:7px;box-shadow:var(--sh2);animation:tpop .25s ease}
+@keyframes tpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spinr .7s linear infinite;display:inline-block}
+@keyframes spinr{to{transform:rotate(360deg)}}
+
+/* legend */
+.lbar{background:var(--surf2);border-bottom:1px solid var(--bdr);padding:5px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600}
+.ld{width:12px;height:10px;border-radius:2px}
+.lsep{width:1px;height:14px;background:var(--bdr2)}
+
+/* ── drag / select / group ─────────────────────────────── */
+.drag-handle{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:14px;cursor:grab;color:#B0BEC5;font-size:14px;
+  flex-shrink:0;user-select:none;margin-right:5px;
+}
+.drag-handle:active{cursor:grabbing}
+.row-cb{width:13px;height:13px;cursor:pointer;accent-color:var(--acc);flex-shrink:0;margin-right:6px;vertical-align:middle}
+.mrow.dragging td{opacity:.3!important}
+.mrow.drop-above td{box-shadow:inset 0 2px 0 var(--acc)!important}
+.mrow.drop-below td{box-shadow:inset 0 -2px 0 var(--acc)!important}
+.mrow.row-sel .tdn{background:#EBF3FF!important}
+.mrow.row-sel td{background:#F4F8FF!important}
+/* group header */
+.grp-hdr td{background:var(--brand2)!important;color:#fff;font-size:11px;font-weight:700;padding:6px 12px;border-bottom:2px solid var(--acc)!important}
+.grp-hdr-inner{display:flex;align-items:center;gap:8px}
+.g-bar{width:4px;height:16px;border-radius:2px;flex-shrink:0;display:inline-block}
+.g-tog{cursor:pointer;font-size:11px;background:none;border:none;color:#fff;padding:0;line-height:1;opacity:.75}
+.g-lbl{flex:1;font-weight:700;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-cnt{font-size:9px;opacity:.5;font-weight:400}
+.g-del{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:10px;padding:2px 7px;border-radius:3px;cursor:pointer;font-family:inherit;margin-left:auto;flex-shrink:0}
+.g-del:hover{background:rgba(239,68,68,.35)}
+.mrow.in-grp .tdn{border-left:4px solid var(--gc,var(--acc))!important}
+/* reset order button */
+#rst-ord{color:var(--red)!important;border-color:rgba(220,38,38,.4)!important}
+/* floating selection bar */
+.sel-bar{
+  display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#0F2744;color:#fff;border-radius:10px;padding:9px 18px;
+  box-shadow:0 8px 32px rgba(0,0,0,.35);align-items:center;gap:10px;
+  z-index:600;font-size:12px;font-weight:600;white-space:nowrap;
+  border:1px solid rgba(255,255,255,.08);
+}
+.sel-bar.show{display:flex;animation:supin .18s ease}
+@keyframes supin{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.sel-n{color:#93C5FD;font-family:'JetBrains Mono',monospace;margin-right:2px}
+.sact{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:700;padding:5px 11px;border-radius:6px;cursor:pointer;font-family:inherit;transition:.12s}
+.sact:hover{background:rgba(255,255,255,.2)}
+.sact.rdng{border-color:rgba(239,68,68,.4);color:#FCA5A5}
+.sact.rdng:hover{background:rgba(239,68,68,.18)}
+/* group modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:700;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-box{background:#fff;border-radius:13px;padding:26px 24px;min-width:320px;max-width:380px;box-shadow:0 16px 48px rgba(0,0,0,.22)}
+.modal-box h3{font-size:14px;font-weight:800;margin-bottom:14px;color:var(--txt)}
+.modal-inp{width:100%;border:2px solid var(--bdr2);border-radius:7px;padding:8px 12px;font-family:inherit;font-size:13px;font-weight:600;outline:none;color:var(--txt);transition:.15s;margin-bottom:12px;box-sizing:border-box}
+.modal-inp:focus{border-color:var(--acc)}
+.color-row{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.cswatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.12s;flex-shrink:0}
+.cswatch.on{border-color:#0F172A;transform:scale(1.18)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+.mbtn-ok{background:var(--acc);color:#fff;border:none;font-family:inherit;font-size:12px;font-weight:700;padding:8px 20px;border-radius:6px;cursor:pointer}
+.mbtn-ok:hover{background:#1D4ED8}
+.mbtn-cancel{background:var(--surf2);color:var(--txt2);border:1px solid var(--bdr);font-family:inherit;font-size:12px;font-weight:600;padding:8px 16px;border-radius:6px;cursor:pointer}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo">POP<em>.</em>APP</div>
+  <div class="hdiv"></div>
+  <div class="hsub">Media CTR Dashboard</div>
+  <div class="hr" id="hr">
+    <!-- Export dropdown -->
+    <div class="exp-wrap" id="exp-wrap" style="display:none;position:relative">
+      <button class="hbtn-export" id="expbtn" onclick="toggleExpMenu()">⬇ Export ▾</button>
+      <div class="exp-menu" id="exp-menu" style="display:none">
+        <button class="exp-opt" onclick="exportSnapshot()">📄 HTML Snapshot<span>Open in browser, no upload</span></button>
+        <button class="exp-opt" onclick="exportExcel()">📊 Excel (.xlsx)<span>Full data, all dates</span></button>
+      </div>
+    </div>
+    <button class="hbtn" id="newfilebtn" onclick="resetD()" style="display:none">↺ New File</button>
+    <span class="fchip" id="fchip" style="display:none"></span>
+  </div>
+</header>
+
+<!-- UPLOAD -->
+<div id="upload">
+  <input type="file" id="finput" accept=".xlsx,.xls,.csv">
+  <div class="upc" id="dz">
+    <div class="uico">📊</div>
+    <div class="uttl">Upload POP Raw Data</div>
+    <div class="udsc">Drop <strong>POP_RAW_DATA.xlsx</strong> here.<br>New media &amp; date columns auto-detected.</div>
+    <button class="ubtn" onclick="document.getElementById('finput').click()">Choose File</button>
+    <div class="umeta">.xlsx · .xls · .csv</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash">
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">Total Views</div><div class="kpi-v" id="kv">—</div><div class="kpi-s" id="ks1"></div></div>
+    <div class="kpi"><div class="kpi-l">Total Clicks</div><div class="kpi-v" id="kc">—</div><div class="kpi-s" id="ks2"></div></div>
+    <div class="kpi"><div class="kpi-l">Overall CTR</div><div class="kpi-v" id="kr">—</div><div class="kpi-s" id="ks3">clicks ÷ views</div></div>
+    <div class="kpi"><div class="kpi-l">Media Shown</div><div class="kpi-v" id="km">—</div><div class="kpi-s" id="ks4"></div></div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="ts">
+      <span class="tl">Page</span>
+      <select class="tsel" id="psel"><option value="">All Pages</option></select>
+    </div>
+    <div class="ts" style="padding-left:14px">
+      <span class="tl">Search</span>
+      <input class="tinp" id="sinp" placeholder="Media name…" type="text">
+    </div>
+    <div class="ts" style="padding-left:14px">
+      <span class="tl">Date Range</span>
+      <div class="dr">
+        <select class="drs" id="dfrom"></select>
+        <span class="dra">→</span>
+        <select class="drs" id="dto"></select>
+      </div>
+    </div>
+    <div class="ts" style="padding-left:14px">
+      <span class="tl">Sort</span>
+      <div class="sgrp">
+        <button class="sbtn on" id="sb0" onclick="setSort('tv')">Views ↓</button>
+        <button class="sbtn" id="sb1" onclick="setSort('ctr')">CTR</button>
+        <button class="sbtn" id="sb2" onclick="setSort('az')">A–Z</button>
+      </div>
+    </div>
+    <div class="ts" style="padding-left:14px">
+      <button class="cbtn" id="cmptgl" onclick="toggleCmp()"><span class="cdot"></span>Compare Periods</button>
+    </div>
+    <div class="ts" style="padding-left:14px">
+      <button class="cbtn" id="arrtgl" onclick="toggleArrange()"><span class="cdot" style="background:#F59E0B"></span>Arrange</button>
+    </div>
+    <div class="ts" style="padding-left:14px">
+      <span class="rchip" id="rchip">— media</span>
+    </div>
+  </div>
+
+  <!-- COMPARE BAR -->
+  <div class="cbar" id="cbar">
+    <div class="cper pa">
+      <span class="cplbl">Period A</span>
+      <div class="cpdr">
+        <select class="cpds" id="cAf"></select>
+        <span class="dra">→</span>
+        <select class="cpds" id="cAt"></select>
+      </div>
+    </div>
+    <div class="cper pb">
+      <span class="cplbl">Period B</span>
+      <div class="cpdr">
+        <select class="cpds" id="cBf"></select>
+        <span class="dra">→</span>
+        <select class="cpds" id="cBt"></select>
+      </div>
+    </div>
+    <span class="chint">Δ = B − A &nbsp;·&nbsp; CTR Δ shown in percentage points</span>
+    <div class="cleg">
+      <div class="cli"><div class="cld" style="background:var(--cA)"></div>Period A</div>
+      <div class="cli"><div class="cld" style="background:var(--cB)"></div>Period B</div>
+      <div class="cli"><div class="cld" style="background:#FDA4AF"></div>Δ Delta</div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="lbar">
+    <span style="font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--txt3)">Column Key:</span>
+    <div class="li"><div class="ld" style="background:var(--v-bg);border:1.5px solid #93C5FD"></div><span style="color:var(--v-txt);font-weight:700">Views</span></div>
+    <div class="li"><div class="ld" style="background:var(--c-bg);border:1.5px solid #86EFAC"></div><span style="color:var(--c-txt);font-weight:700">Clicks</span></div>
+    <div class="li"><div class="ld" style="background:var(--r-bg);border:1.5px solid #FCA5A5"></div><span style="color:var(--r-txt);font-weight:700">CTR %</span></div>
+    <div class="lsep"></div>
+    <div class="li"><span style="color:var(--grn);font-weight:700">≥10%</span>&nbsp;<span style="color:var(--txt3)">good</span></div>
+    <div class="li"><span style="color:var(--amb);font-weight:700">3–10%</span>&nbsp;<span style="color:var(--txt3)">ok</span></div>
+    <div class="li"><span style="color:var(--red);font-weight:700">&lt;3%</span>&nbsp;<span style="color:var(--txt3)">low</span></div>
+    <span style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--txt3)">Each date = 3 columns: Views | Clicks | CTR</span>
+  </div>
+
+  <!-- TABLE -->
+  <div class="twrap" id="twrap">
+    <table id="tbl">
+      <thead id="thead"></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- SELECTION BAR -->
+<div class="sel-bar" id="sel-bar">
+  <span><span class="sel-n" id="sel-n">0</span> selected</span>
+  <button class="sact" onclick="openGrpModal()">⊞ Group</button>
+  <button class="sact" onclick="moveTop()">⬆ Move to Top</button>
+  <button class="sact rdng" onclick="clearSel()">✕ Clear</button>
+</div>
+
+<!-- GROUP MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal-box">
+    <h3>Create Group</h3>
+    <input class="modal-inp" id="grp-inp" placeholder="Group name…" maxlength="40" type="text">
+    <div class="color-row" id="color-row"></div>
+    <div class="modal-btns">
+      <button class="mbtn-cancel" onclick="closeGrpModal()">Cancel</button>
+      <button class="mbtn-ok" onclick="confirmGrp()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+/* ═══════════════════════ STATE ═══════════════════════ */
+const S={
+  rows:[], dates:[],
+  drFrom:0, drTo:0,
+  cmp:false,
+  cAf:0,cAt:0,cBf:0,cBt:0,
+  page:'',search:'',
+  sort:'tv',dir:-1,
+};
+// Columns that are NEVER date columns — used to identify date cols by exclusion
+const SKIP=new Set([
+  'event_type','events / unique users','events/unique users',
+  'media_name','medianame','media name',
+  'page','average'
+]);
+
+/* ═══════════════════════ FILE ═══════════════════════ */
+const dz=document.getElementById('dz'),fi=document.getElementById('finput');
+['dragover','dragenter'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('drag')}));
+['dragleave','dragend'].forEach(e=>dz.addEventListener(e,()=>dz.classList.remove('drag')));
+dz.addEventListener('drop',ev=>{ev.preventDefault();dz.classList.remove('drag');if(ev.dataTransfer.files[0])load(ev.dataTransfer.files[0])});
+fi.addEventListener('change',e=>{if(e.target.files[0])load(e.target.files[0])});
+
+function load(f){
+  setHL(true);
+  const isCsv=f.name.toLowerCase().endsWith('.csv');
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      let raw;
+      if(isCsv){
+        // Parse CSV using SheetJS (handles any encoding)
+        const wb=XLSX.read(e.target.result,{type:'string'});
+        const sh=wb.SheetNames[0];
+        raw=XLSX.utils.sheet_to_json(wb.Sheets[sh],{defval:0});
+      } else {
+        const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+        const sh=wb.SheetNames.includes('RAW_DATA')?'RAW_DATA':wb.SheetNames[0];
+        raw=XLSX.utils.sheet_to_json(wb.Sheets[sh],{defval:0});
+      }
+      parse(raw,f.name);
+    }catch(err){toast('⚠ '+err.message);console.error(err)}
+    setHL(false);
+  };
+  if(isCsv) r.readAsText(f);
+  else r.readAsArrayBuffer(f);
+}
+
+/* ═══════════════════════ PARSE ═══════════════════════ */
+// Finds the value of a key case-insensitively from a row object
+function getField(row, ...candidates){
+  const keys=Object.keys(row);
+  for(const c of candidates){
+    const cl=c.toLowerCase();
+    const found=keys.find(k=>k.toLowerCase().trim()===cl);
+    if(found && row[found]!==undefined && row[found]!==0 && row[found]!=='') return row[found];
+  }
+  // fallback: return first match even if falsy
+  for(const c of candidates){
+    const cl=c.toLowerCase();
+    const found=keys.find(k=>k.toLowerCase().trim()===cl);
+    if(found) return row[found];
+  }
+  return '';
+}
+
+function parse(raw,fname){
+  if(!raw.length)return;
+  const keys=Object.keys(raw[0]);
+
+  // Date columns = everything that isn't a known metadata column
+  const dates=keys.filter(k=>!SKIP.has(k.toLowerCase().trim()));
+  S.dates=dates;S.drFrom=0;S.drTo=dates.length-1;
+  const mid=Math.max(1,Math.floor(dates.length/2));
+  S.cAf=0;S.cAt=mid-1;S.cBf=mid;S.cBt=dates.length-1;
+
+  const vm={},cm={};
+  for(const r of raw){
+    // Support all variants of event type and media name columns
+    const et=s(getField(r,'Event_Type','Events / Unique users','events/unique users','event type')).toUpperCase();
+    const nm=s(getField(r,'Media_Name','media_name','MEDIA_NAME','MediaName','media name'));
+    if(!nm)continue;
+    const avg=pn(getField(r,'Average','average')||0);
+    const dv=dates.map(d=>pn(r[d]||0));
+    if(et==='MEDIA_VIEW') vm[nm]={avg,dv};
+    if(et==='MEDIA_CLICK')cm[nm]={avg,dv};
+  }
+  const all=[...new Set([...Object.keys(vm),...Object.keys(cm)])];
+  S.rows=all.map(nm=>({
+    nm,page:gp(nm),
+    vaAvg:(vm[nm]||{avg:0}).avg,caAvg:(cm[nm]||{avg:0}).avg,
+    vd:vm[nm]?vm[nm].dv:dates.map(()=>0),
+    cd:cm[nm]?cm[nm].dv:dates.map(()=>0),
+  }));
+
+  buildPsel();buildDsel();buildCsel();render();
+
+  g('upload').style.display='none';g('dash').style.display='block';
+  setHF(fname);
+  toast(`✓ ${fname} · ${S.rows.length} media · ${dates.length} dates`);
+}
+
+/* ═════════════════════ COMPUTE ═══════════════════════ */
+function sr(arr,f,t){let s=0;for(let i=f;i<=t;i++)s+=arr[i]||0;return s}
+
+function comp(r){
+  const tv=sr(r.vd,S.drFrom,S.drTo),tc=sr(r.cd,S.drFrom,S.drTo);
+  return{...r,tv,tc,ctr:tv>0?tc/tv:0};
+}
+
+function filtered(){
+  return S.rows
+    .filter(r=>(S.page?r.page===S.page:true)&&(S.search?r.nm.toLowerCase().includes(S.search):true))
+    .map(comp);
+}
+
+/* ═══════════════════════ RENDER ══════════════════════ */
+// render() defined below in the drag/group section
+
+/* ─ KPIs ─ */
+function updKPI(rows){
+  const tv=rows.reduce((s,r)=>s+r.tv,0),tc=rows.reduce((s,r)=>s+r.tc,0);
+  const ctr=tv>0?tc/tv:0,days=S.drTo-S.drFrom+1,pg=S.page||'All Pages';
+  g('kv').textContent=fN(tv);g('kc').textContent=fN(tc);
+  g('kr').textContent=fP(ctr);g('km').textContent=rows.length.toLocaleString('en-IN');
+  g('ks1').textContent=`${pg} · ${days} day${days!==1?'s':''}`;
+  g('ks2').textContent=`${pg} · ${days} day${days!==1?'s':''}`;
+  g('ks4').textContent='matching filters';
+}
+
+/* ─ HEAD ─
+   Layout: ONE row per media (flat).
+   Header row 1 = date group spanning 3 cols each (Views | Clicks | CTR)
+   Header row 2 = individual col labels
+*/
+function bHead(){
+  const th=g('thead');
+  if(S.cmp){bHeadCmp(th);return}
+  const vd=S.dates.slice(S.drFrom,S.drTo+1);
+
+  // Row 1 — group labels
+  let r1=`<th class="th-sticky" rowspan="2" onclick="setSort('az')" style="cursor:pointer">
+    Media Name <span style="font-size:9px;opacity:.5">${S.sort==='az'?(S.dir<0?'↓':'↑'):'↕'}</span>
+  </th>`;
+  r1+=`<th class="th-date avg" colspan="3">Average</th>`;
+  vd.forEach(d=>{
+    r1+=`<th class="th-date" colspan="3">${d}</th>`;
+  });
+
+  // Row 2 — per-column labels (Views / Clicks / CTR repeated)
+  let r2='';
+  // avg sub-headers
+  r2+=`<th class="subrow sv" onclick="setSort('avv')" style="min-width:78px;border-left:1px solid rgba(255,255,255,.1)">Avg Views</th>`;
+  r2+=`<th class="subrow sc" onclick="setSort('avc')" style="min-width:78px">Avg Clicks</th>`;
+  r2+=`<th class="subrow sr" onclick="setSort('avr')" style="min-width:70px;border-right:3px solid rgba(255,255,255,.2)">Avg CTR</th>`;
+  // per-date sub-headers
+  vd.forEach((d,i)=>{
+    const di=S.drFrom+i;
+    const vOn=S.sort===`dv${di}`,cOn=S.sort===`dc${di}`,rOn=S.sort===`dr${di}`;
+    r2+=`<th class="subrow sv${vOn?' son':''}" onclick="setSortD('v',${di})" style="min-width:78px;border-left:1px solid rgba(255,255,255,.08)">Views</th>`;
+    r2+=`<th class="subrow sc${cOn?' son':''}" onclick="setSortD('c',${di})" style="min-width:78px">Clicks</th>`;
+    r2+=`<th class="subrow sr${rOn?' son':''}" onclick="setSortD('r',${di})" style="min-width:70px;border-right:2px solid rgba(255,255,255,.12)">CTR</th>`;
+  });
+
+  th.innerHTML=`<tr>${r1}</tr><tr>${r2}</tr>`;
+}
+
+function bHeadCmp(th){
+  const pA=S.dates.slice(S.cAf,S.cAt+1),pB=S.dates.slice(S.cBf,S.cBt+1);
+
+  // Row 1 — group labels
+  let r1=`<th class="th-sticky" rowspan="2">Media Name</th>`;
+  r1+=`<th class="th-date avg" colspan="3">Totals A</th>`;
+  if(pA.length) r1+=`<th class="th-date cmp-a" colspan="${pA.length*3}">⬤ Period A — ${S.dates[S.cAf]} → ${S.dates[S.cAt]}</th>`;
+  if(pB.length) r1+=`<th class="th-date cmp-b" colspan="${pB.length*3}">⬤ Period B — ${S.dates[S.cBf]} → ${S.dates[S.cBt]}</th>`;
+  r1+=`<th class="th-date cmp-d" colspan="3">Δ Delta (B−A)</th>`;
+
+  // Row 2 — per-column labels
+  let r2='';
+  r2+=`<th class="subrow sv" style="min-width:80px;border-left:1px solid rgba(255,255,255,.1)">A Views</th>`;
+  r2+=`<th class="subrow sc" style="min-width:80px">A Clicks</th>`;
+  r2+=`<th class="subrow sr" style="min-width:72px;border-right:3px solid rgba(255,255,255,.2)">A CTR</th>`;
+  pA.forEach(d=>{
+    r2+=`<th class="subrow sv" style="min-width:80px;border-left:1px solid rgba(255,255,255,.08)">${sd(d)} V</th>`;
+    r2+=`<th class="subrow sc" style="min-width:80px">${sd(d)} C</th>`;
+    r2+=`<th class="subrow sr" style="min-width:72px;border-right:2px solid rgba(255,255,255,.12)">${sd(d)} CTR</th>`;
+  });
+  pB.forEach(d=>{
+    r2+=`<th class="subrow" style="color:#C4B5FD;min-width:80px;border-left:1px solid rgba(255,255,255,.08)">${sd(d)} V</th>`;
+    r2+=`<th class="subrow" style="color:#A7F3D0;min-width:80px">${sd(d)} C</th>`;
+    r2+=`<th class="subrow" style="color:#FDE68A;font-weight:800;min-width:72px;border-right:2px solid rgba(255,255,255,.12)">${sd(d)} CTR</th>`;
+  });
+  r2+=`<th class="subrow sdelta" style="min-width:80px;border-left:1px solid rgba(255,255,255,.08)">Δ Views</th>`;
+  r2+=`<th class="subrow sdelta" style="min-width:80px">Δ Clicks</th>`;
+  r2+=`<th class="subrow sdelta" style="min-width:72px">Δ CTR</th>`;
+
+  th.innerHTML=`<tr>${r1}</tr><tr>${r2}</tr>`;
+}
+
+/* ─ BODY ─ (used only in compare mode via renderFull) */
+function bBody(rows){
+  const tb=g('tbody');
+  if(!rows.length){
+    tb.innerHTML=`<tr><td colspan="100"><div class="empty"><div class="ei">🔍</div><p>No results — adjust filters</p></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML=rows.map(r=>S.cmp?rowCmp(r,0):makeRow(r,null)).join('');
+  document.querySelectorAll('tbody tr.mrow').forEach((tr,i)=>{ if(rows[i]) tr.dataset.nm=rows[i].nm; });
+  injectControls();
+}
+
+function rowCmp(r,i){
+  const rank=i+1, medal=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'';
+  const pA=S.dates.slice(S.cAf,S.cAt+1), pB=S.dates.slice(S.cBf,S.cBt+1);
+  const tvA=sr(r.vd,S.cAf,S.cAt), tcA=sr(r.cd,S.cAf,S.cAt), ctrA=tvA>0?tcA/tvA:0;
+  const tvB=sr(r.vd,S.cBf,S.cBt), tcB=sr(r.cd,S.cBf,S.cBt), ctrB=tvB>0?tcB/tvB:0;
+  const dV=tvB-tvA, dC=tcB-tcA, dR=ctrB-ctrA;
+
+  function dk(val,isCtr){
+    if(val===0)return`<span class="dz">0</span>`;
+    const cls=val>0?'dp':'dn', sig=val>0?'+':'';
+    return`<span class="${cls}">${sig}${isCtr?`${(val*100).toFixed(1)}pp`:fN(val)}</span>`;
+  }
+
+  let cells='';
+  // Totals A (3 flat tds)
+  cells+=`<td class="td-v td-avg">${fN(tvA)}</td>`;
+  cells+=`<td class="td-c td-avg">${fN(tcA)}</td>`;
+  cells+=`<td class="td-r td-avg-last"><span class="nr ${cc(ctrA,tvA)}">${tvA>0?fP(ctrA):'—'}</span></td>`;
+
+  // Period A days
+  pA.forEach(d=>{
+    const di=S.dates.indexOf(d), v=r.vd[di]||0, c=r.cd[di]||0, rt=v>0?c/v:0;
+    cells+=`<td class="td-cmpA-v">${v?`<span class="nv">${fN(v)}</span>`:'<span class="nz">—</span>'}</td>`;
+    cells+=`<td class="td-cmpA-c">${c?`<span class="nc">${fN(c)}</span>`:'<span class="nz">—</span>'}</td>`;
+    cells+=`<td class="td-cmpA-r"><span class="nr ${cc(rt,v)}">${v>0?fP(rt):'—'}</span></td>`;
+  });
+
+  // Period B days
+  pB.forEach(d=>{
+    const di=S.dates.indexOf(d), v=r.vd[di]||0, c=r.cd[di]||0, rt=v>0?c/v:0;
+    cells+=`<td class="td-cmpB-v">${v?`<span class="nbv">${fN(v)}</span>`:'<span class="nz">—</span>'}</td>`;
+    cells+=`<td class="td-cmpB-c">${c?`<span class="nc">${fN(c)}</span>`:'<span class="nz">—</span>'}</td>`;
+    cells+=`<td class="td-cmpB-r"><span class="nr ${cc(rt,v)}">${v>0?fP(rt):'—'}</span></td>`;
+  });
+
+  // Delta
+  cells+=`<td class="td-delta">${dk(dV,false)}</td>`;
+  cells+=`<td class="td-delta">${dk(dC,false)}</td>`;
+  cells+=`<td class="td-delta">${dk(dR,true)}</td>`;
+
+  return`<tr class="mrow">
+    <td class="tdn">
+      <div class="rk">${medal?`<span class="med">${medal}</span>`:''}<span>#${rank}</span></div>
+      <div class="nm" title="${esc(r.nm)}">${esc(r.nm)}</div>
+      <span class="pg">${esc(r.page)}</span>
+    </td>${cells}
+  </tr>`;
+}
+
+/* ═══════════════════ CONTROLS ════════════════════════ */
+function buildPsel(){
+  const pages=[...new Set(S.rows.map(r=>r.page))].sort();
+  const sel=g('psel');sel.innerHTML='<option value="">All Pages</option>';
+  pages.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o)});
+  sel.onchange=()=>{S.page=sel.value;render()};
+  g('sinp').oninput=e=>{S.search=e.target.value.toLowerCase().trim();render()};
+}
+function buildDsel(){
+  const dates=S.dates;
+  [g('dfrom'),g('dto')].forEach((sel,it)=>{
+    sel.innerHTML='';
+    dates.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=d;sel.appendChild(o)});
+    sel.value=it?dates.length-1:0;
+  });
+  g('dfrom').onchange=()=>{S.drFrom=+g('dfrom').value;if(S.drFrom>S.drTo){S.drTo=S.drFrom;g('dto').value=S.drFrom}render()};
+  g('dto').onchange=()=>{S.drTo=+g('dto').value;if(S.drTo<S.drFrom){S.drFrom=S.drTo;g('dfrom').value=S.drTo}render()};
+}
+function buildCsel(){
+  const dates=S.dates,mid=Math.max(1,Math.floor(dates.length/2));
+  ['cAf','cAt','cBf','cBt'].forEach(sid=>{
+    const sel=g(sid);sel.innerHTML='';
+    dates.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=d;sel.appendChild(o)});
+  });
+  g('cAf').value=0;g('cAt').value=mid-1;g('cBf').value=mid;g('cBt').value=dates.length-1;
+  ['cAf','cAt','cBf','cBt'].forEach(sid=>{
+    g(sid).onchange=()=>{
+      S.cAf=+g('cAf').value;S.cAt=+g('cAt').value;
+      S.cBf=+g('cBf').value;S.cBt=+g('cBt').value;
+      if(S.cAt<S.cAf)S.cAt=S.cAf;
+      if(S.cBt<S.cBf)S.cBt=S.cBf;
+      render();
+    };
+  });
+}
+function toggleCmp(){
+  S.cmp=!S.cmp;
+  g('cmptgl').classList.toggle('on',S.cmp);
+  g('cbar').style.display=S.cmp?'flex':'none';
+  g('twrap').classList.toggle('wcmp',S.cmp);
+  render();
+}
+function setSort(k){if(S.sort===k)S.dir*=-1;else{S.sort=k;S.dir=k==='az'?1:-1}render()}
+function setSortD(t,di){S.sort=`d${t}${di}`;S.dir=-1;render()}
+
+// sorted — handles both normal and per-day column sorting
+function sorted(rows){
+  const m=S.sort.match(/^d([vcr])(\d+)$/);
+  if(m){
+    const t=m[1],di=+m[2];
+    return[...rows].sort((a,b)=>{
+      let va=0,vb=0;
+      if(t==='v'){va=a.vd[di]||0;vb=b.vd[di]||0}
+      else if(t==='c'){va=a.cd[di]||0;vb=b.cd[di]||0}
+      else{va=(a.vd[di]||0)>0?(a.cd[di]||0)/(a.vd[di]||0):0;vb=(b.vd[di]||0)>0?(b.cd[di]||0)/(b.vd[di]||0):0}
+      return S.dir*(va-vb);
+    });
+  }
+  if(S.sort==='az')return[...rows].sort((a,b)=>S.dir*a.nm.localeCompare(b.nm));
+  if(S.sort==='ctr')return[...rows].sort((a,b)=>S.dir*(a.ctr-b.ctr));
+  return[...rows].sort((a,b)=>S.dir*(a.tv-b.tv));
+}
+function syncSB(){
+  [['sb0','tv'],['sb1','ctr'],['sb2','az']].forEach(([id,k])=>{g(id)&&g(id).classList.toggle('on',S.sort===k)});
+}
+
+/* ═══════════════════════ UTILS ════════════════════════ */
+function gp(n){return(n||'').split('_')[0].trim()||'OTHER'}
+function s(v){return String(v||'').trim()}
+function pn(v){const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n}
+function fN(n){return Math.round(n).toLocaleString('en-IN')}
+function fD(n){return Number(n).toLocaleString('en-IN',{minimumFractionDigits:1,maximumFractionDigits:1})}
+function fP(n){return(n*100).toFixed(1)+'%'}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function sd(d){const p=String(d).split(' ');return p.length>=2?p[0]+' '+p[1]:d}
+function g(id){return document.getElementById(id)}
+function cc(r,v){if(!v)return'nul';if(r>=.1)return'hot';if(r>=.03)return'mid';return'low'}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
+function setHL(on){
+  // show/hide a loading spinner — reuse fchip slot
+  const fc=g('fchip');
+  if(on){ fc.textContent='⏳ Loading…'; fc.style.display='block'; }
+  else  { fc.style.display='none'; }
+}
+function setHF(f){
+  g('fchip').textContent='📁 '+f;
+  g('fchip').style.display='block';
+  g('exp-wrap').style.display='block';
+  g('newfilebtn').style.display='block';
+}
+function resetD(){
+  g('upload').style.display='flex';
+  g('dash').style.display='none';
+  fi.value='';
+  g('fchip').style.display='none';
+  g('exp-wrap').style.display='none';
+  g('exp-menu').style.display='none';
+  g('newfilebtn').style.display='none';
+}
+
+function toggleExpMenu(){
+  const m=g('exp-menu');
+  m.style.display=m.style.display==='none'?'block':'none';
+}
+// Close menu if clicking outside
+document.addEventListener('click',e=>{
+  const wrap=g('exp-wrap');
+  if(wrap && !wrap.contains(e.target)) g('exp-menu').style.display='none';
+});
+
+/* ═══════════════════════ EXPORT EXCEL — Dashboard Layout ═══════════════════════
+   Mirrors the dashboard exactly:
+   • One sheet "Dashboard"
+   • Row 1 = date group headers (merged: Average | Date1 | Date2 …)
+   • Row 2 = sub-column headers (Media Name | Avg Views | Avg Clicks | Avg CTR | Views | Clicks | CTR | …)
+   • Data rows = one row per media, same order as currently displayed (respects custom order/groups)
+   • Group header rows inserted exactly as on screen
+   • Colors: blue=Views, green=Clicks, orange=CTR, dark navy=headers, group colors on group rows
+   • Frozen: col A + rows 1-2
+════════════════════════════════════════════════════════════════════════════════ */
+function exportExcel(){
+  g('exp-menu').style.display='none';
+  const btn=g('expbtn');
+  if(btn){btn.classList.add('working');btn.textContent='⏳ Building…'}
+
+  setTimeout(()=>{
+    try{
+      const wb = XLSX.utils.book_new();
+      const ws = {};
+
+      // ── colour palette (ARGB hex, no #) ──
+      const C = {
+        navyFg:  'FFFFFFFF',  navyBg:  'FF0F2744',  // header dark navy
+        navy2Bg: 'FF1E3A5F',  // subheader row
+        vBg:     'FFEFF6FF',  vFg: 'FF1D4ED8',       // Views blue
+        cBg:     'FFF0FDF4',  cFg: 'FF15803D',       // Clicks green
+        rBg:     'FFFFF7ED',  rFg: 'FFC2410C',       // CTR orange
+        vBgE:    'FFE5EFFF',  cBgE:'FFE4F9ED',  rBgE:'FFFFF0E0', // even rows
+        avgBdr:  'FFCBD5E0',  grpFg:'FFFFFFFF',
+        hotFg:   'FF16A34A',  midFg:'FFD97706',  lowFg:'FFDC2626',
+        nullFg:  'FF94A3B8',
+      };
+
+      // helper: full cell style object
+      function cellStyle(bgARGB, fgARGB, bold, halign, border){
+        return {
+          fill:   { fgColor:{ rgb: bgARGB } },
+          font:   { color:{ rgb: fgARGB }, bold:!!bold, name:'Calibri', sz:9 },
+          alignment:{ horizontal: halign||'right', vertical:'center', wrapText:false },
+          border: border||{}
+        };
+      }
+
+      // right group border (thick right side after CTR columns)
+      const thickR = { right:{ style:'medium', color:{ rgb:'FFCBD5E0' } } };
+      const thinR  = { right:{ style:'thin',   color:{ rgb:'FFE2E8F0' } } };
+
+      // ── get rows in current display order (same as screen) ──
+      const visRows = getVisRows();
+      const dates   = S.dates.slice(S.drFrom, S.drTo+1);
+      const nDates  = dates.length;
+      // total cols: 1 (name) + 3 (avg) + nDates*3
+      const NCOLS   = 1 + 3 + nDates * 3;
+
+      // ── helper: col index → Excel address ──
+      function colAddr(c){
+        let s=''; c++;
+        while(c>0){ s=String.fromCharCode(65+(c-1)%26)+s; c=Math.floor((c-1)/26); }
+        return s;
+      }
+      function addr(r,c){ return colAddr(c)+(r+1); }
+      function setCell(r,c,v,style){
+        const a=addr(r,c);
+        ws[a]={ v, t: typeof v==='number'?'n':'s', s: style };
+      }
+      function mergeCell(r1,c1,r2,c2){
+        if(!ws['!merges']) ws['!merges']=[];
+        ws['!merges'].push({s:{r:r1,c:c1},e:{r:r2,c:c2}});
+      }
+
+      // ── ROW 0: group-span header (date names, merged 3 cols each) ──
+      const hStyle = cellStyle(C.navyBg, C.navyFg, true, 'center');
+      // Media Name cell (spans 2 rows via merge below)
+      setCell(0,0,'Media Name', cellStyle(C.navyBg, C.navyFg, true, 'left'));
+      // Average (cols 1-3)
+      setCell(0,1,'Average', hStyle);
+      mergeCell(0,1,0,3);
+      // Each date (cols 4+ in groups of 3)
+      dates.forEach((d,i)=>{
+        const c=4+i*3;
+        setCell(0,c, d, hStyle);
+        mergeCell(0,c,0,c+2);
+      });
+
+      // ── ROW 1: sub-column headers ──
+      const sh = cellStyle(C.navy2Bg, C.navyFg, true, 'center');
+      const shL= cellStyle(C.navy2Bg, C.navyFg, true, 'left');
+      setCell(1,0,'',   shL);   // under "Media Name"
+      setCell(1,1,'Avg Views',   cellStyle(C.navy2Bg,'FF93C5FD',true,'center'));
+      setCell(1,2,'Avg Clicks',  cellStyle(C.navy2Bg,'FF86EFAC',true,'center'));
+      setCell(1,3,'Avg CTR %',   cellStyle(C.navy2Bg,'FFFCD34D',true,'center'));
+      dates.forEach((d,i)=>{
+        const c=4+i*3;
+        setCell(1,c,   'Views',  cellStyle(C.navy2Bg,'FF93C5FD',true,'center'));
+        setCell(1,c+1, 'Clicks', cellStyle(C.navy2Bg,'FF86EFAC',true,'center'));
+        setCell(1,c+2, 'CTR %',  cellStyle(C.navy2Bg,'FFFCD34D',true,'center'));
+      });
+      // merge Media Name across rows 0-1
+      mergeCell(0,0,1,0);
+
+      // ── DATA ROWS ──
+      // Build a flat list: {type:'grp', grp} | {type:'row', r, grpColor}
+      const items=[];
+      const done=new Set();
+      for(const grp of S.groups){
+        const gRows=visRows.filter(r=>grp.members.includes(r.nm)&&!done.has(r.nm));
+        if(!gRows.length) continue;
+        items.push({type:'grp', grp, count:gRows.length});
+        if(!grp.collapsed){
+          gRows.forEach(r=>{ items.push({type:'row',r,grpColor:grp.color}); done.add(r.nm); });
+        } else {
+          gRows.forEach(r=>done.add(r.nm));
+        }
+      }
+      visRows.filter(r=>!done.has(r.nm)).forEach(r=>items.push({type:'row',r,grpColor:null}));
+
+      let rowIdx=2; // data starts at row index 2 (Excel row 3)
+
+      items.forEach((item,itemI)=>{
+        if(item.type==='grp'){
+          // Group header row — full-width, navy with group color accent in col A
+          const grp=item.grp;
+          const gc=grp.color.replace('#','FF');
+          const gStyle=cellStyle(C.navyBg, C.navyFg, true, 'left');
+          setCell(rowIdx,0, '▶ '+grp.name+' ('+item.count+')', {
+            fill:{fgColor:{rgb:C.navyBg}},
+            font:{color:{rgb:'FFFFFFFF'},bold:true,name:'Calibri',sz:9},
+            alignment:{horizontal:'left',vertical:'center'},
+            border:{left:{style:'thick',color:{rgb:gc}}}
+          });
+          // fill rest of row with same style
+          for(let c=1;c<NCOLS;c++){
+            setCell(rowIdx,c,'',cellStyle(C.navyBg,C.navyFg,false,'center'));
+          }
+          mergeCell(rowIdx,1,rowIdx,NCOLS-1);
+          rowIdx++;
+          return;
+        }
+
+        const {r, grpColor} = item;
+        const even = itemI%2===0;
+        const avctr = r.vaAvg>0 ? r.caAvg/r.vaAvg : 0;
+
+        // CTR color helper
+        function ctrFg(rate, hasViews){
+          if(!hasViews) return C.nullFg;
+          if(rate>=0.1) return C.hotFg;
+          if(rate>=0.03) return C.midFg;
+          return C.lowFg;
+        }
+
+        // col A — Media Name
+        const nmStyle = {
+          fill:{fgColor:{rgb:'FFFFFFFF'}},
+          font:{color:{rgb:'FF0F172A'},bold:true,name:'Calibri',sz:9},
+          alignment:{horizontal:'left',vertical:'center',wrapText:false},
+          border: grpColor
+            ? {left:{style:'thick',color:{rgb:grpColor.replace('#','FF')}}}
+            : {}
+        };
+        setCell(rowIdx,0, r.nm, nmStyle);
+
+        // Avg Views
+        setCell(rowIdx,1, r.vaAvg||0, cellStyle(even?C.vBgE:C.vBg, C.vFg, true, 'right', thinR));
+        // Avg Clicks
+        setCell(rowIdx,2, r.caAvg||0, cellStyle(even?C.cBgE:C.cBg, C.cFg, true, 'right', thinR));
+        // Avg CTR
+        const avgCtrVal = r.vaAvg>0 ? parseFloat((r.caAvg/r.vaAvg*100).toFixed(2)) : 0;
+        setCell(rowIdx,3, avgCtrVal, {
+          fill:{fgColor:{rgb:even?C.rBgE:C.rBg}},
+          font:{color:{rgb:ctrFg(avctr,r.vaAvg>0)},bold:true,name:'Calibri',sz:9},
+          alignment:{horizontal:'right',vertical:'center'},
+          border:thickR, numFmt:'0.00"%"'
+        });
+
+        // Per-date columns
+        dates.forEach((d,j)=>{
+          const di=S.drFrom+j;
+          const v=r.vd[di]||0, c2=r.cd[di]||0, rt=v>0?c2/v:0;
+          const col=4+j*3;
+          const isLast=j===dates.length-1;
+          setCell(rowIdx,col,   v||0,  cellStyle(even?C.vBgE:C.vBg, v?C.vFg:C.nullFg, v>0, 'right', thinR));
+          setCell(rowIdx,col+1, c2||0, cellStyle(even?C.cBgE:C.cBg, c2?C.cFg:C.nullFg, c2>0, 'right', thinR));
+          const ctrVal=v>0?parseFloat((rt*100).toFixed(2)):0;
+          setCell(rowIdx,col+2, ctrVal, {
+            fill:{fgColor:{rgb:even?C.rBgE:C.rBg}},
+            font:{color:{rgb:ctrFg(rt,v>0)},bold:true,name:'Calibri',sz:9},
+            alignment:{horizontal:'right',vertical:'center'},
+            border: isLast?thickR:thickR,
+            numFmt:'0.00"%"'
+          });
+        });
+
+        rowIdx++;
+      });
+
+      // ── sheet dimensions ──
+      ws['!ref'] = 'A1:'+colAddr(NCOLS-1)+(rowIdx);
+      // ── column widths ──
+      ws['!cols'] = [
+        {wch:38},   // Media Name
+        {wch:10},{wch:10},{wch:8},  // Avg cols
+        ...Array(nDates*3).fill(0).map((_,i)=>i%3===2?{wch:7}:{wch:10})
+      ];
+      // ── freeze panes: col A + rows 1-2 ──
+      ws['!freeze']={xSplit:1,ySplit:2,topLeftCell:'B3',activePane:'bottomRight'};
+
+      XLSX.utils.book_append_sheet(wb, ws, 'Dashboard');
+
+      const ts=new Date().toISOString().slice(0,10);
+      XLSX.writeFile(wb, `POP_CTR_Dashboard_${ts}.xlsx`);
+      toast('✅ Excel exported with dashboard formatting!');
+    } catch(err){
+      toast('⚠ Excel export failed: '+err.message);
+      console.error(err);
+    }
+    if(btn){btn.classList.remove('working');btn.textContent='⬇ Export ▾'}
+  }, 60);
+}
+
+/* ═══════════════════════ EXPORT SNAPSHOT ════════════════════════
+   Reads this page's own HTML, injects the current data as a JSON
+   blob + a tiny auto-boot script, then downloads as a .html file.
+   The recipient just opens it — no upload needed.
+════════════════════════════════════════════════════════════════ */
+function exportSnapshot(){
+  g('exp-menu').style.display='none';
+  const btn=g('expbtn');
+  if(btn){btn.classList.add('working');btn.textContent='⏳ Building…'}
+
+  // Slight delay so the UI updates before heavy work
+  setTimeout(()=>{
+    try{
+      // Serialise only what we need: rows (name, page, avgViews, avgClicks, per-date arrays) + dates list
+      const payload = JSON.stringify({
+        dates: S.dates,
+        rows: S.rows.map(r=>({
+          nm:   r.nm,
+          page: r.page,
+          vaAvg: r.vaAvg,
+          caAvg: r.caAvg,
+          vd:   r.vd,
+          cd:   r.cd
+        }))
+      });
+
+      // The auto-boot script that will be injected into the clone
+      const bootScript = `
+<script id="__snapshot_boot__">
+(function(){
+  // Wait for the page's own scripts to finish defining parse/render etc.
+  function tryBoot(){
+    if(typeof S==='undefined'||typeof render==='undefined'){
+      return setTimeout(tryBoot,50);
+    }
+    var data=__SNAPSHOT_DATA__;
+    S.dates=data.dates;
+    S.drFrom=0;S.drTo=data.dates.length-1;
+    var mid=Math.max(1,Math.floor(data.dates.length/2));
+    S.cAf=0;S.cAt=mid-1;S.cBf=mid;S.cBt=data.dates.length-1;
+    S.rows=data.rows;
+    buildPsel();buildDsel();buildCsel();render();
+    document.getElementById('upload').style.display='none';
+    document.getElementById('dash').style.display='block';
+    // Update header to show it's a snapshot
+    document.getElementById('hr').innerHTML=
+      '<div class="fchip" style="color:#6EE7B7;border-color:rgba(16,163,127,.4)">📸 Snapshot — read-only</div>';
+  }
+  tryBoot();
+})();
+<\/script>`;
+
+      // Read current page HTML
+      let html = document.documentElement.outerHTML;
+
+      // Inject the data payload — replace placeholder token in bootScript
+      const bootWithData = bootScript.replace(
+        '__SNAPSHOT_DATA__',
+        payload
+      );
+
+      // Insert boot script just before </body>
+      html = html.replace('</body>', bootWithData + '\n</body>');
+
+      // Create download
+      const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      const ts   = new Date().toISOString().slice(0,10);
+      a.href     = url;
+      a.download = `POP_CTR_Snapshot_${ts}.html`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
+
+      toast('✅ Snapshot downloaded — send to your colleague!');
+    } catch(err){
+      toast('⚠ Export failed: '+err.message);
+      console.error(err);
+    }
+    if(btn){btn.classList.remove('working');btn.textContent='⬇ Export ▾'}
+  }, 60);
+}
+
+
+/* ══════════════ ARRANGE · DRAG · GROUP ══════════════════════════
+   S.customOrder = null (use sort) | [nm, …] (custom drag order)
+   S.groups      = [{id,name,color,members:[],collapsed}]
+   S.sel         = Set of selected media names
+   S.arrange     = boolean — arrange mode toggle
+═══════════════════════════════════════════════════════════════ */
+S.customOrder = null;
+S.groups      = [];
+S.sel         = new Set();
+S.arrange     = false;
+
+const GCOLS=['#2563EB','#7C3AED','#DC2626','#D97706','#16A34A','#0891B2','#9333EA','#DB2777','#65A30D','#EA580C'];
+let _gc=GCOLS[0], _gseq=1;
+
+/* ─ toggle arrange mode ─ */
+function toggleArrange(){
+  S.arrange=!S.arrange;
+  g('arrtgl').classList.toggle('on', S.arrange);
+  const tb=g('tbody');
+  if(S.arrange){
+    tb.classList.add('arrange-on');
+    if(!S.customOrder){ ensureOrder(); }
+    toast('Arrange ON — drag ⠿ rows · check to select · ⊞ Group');
+  } else {
+    tb.classList.remove('arrange-on');
+    clearSel();
+    toast('Arrange mode OFF');
+  }
+  injectControls();
+}
+
+/* ─ build color swatches in modal ─ */
+function initColorRow(){
+  g('color-row').innerHTML=GCOLS.map((c,i)=>
+    `<div class="cswatch${i===0?' on':''}" style="background:${c}" onclick="pickC(this,'${c}')"></div>`
+  ).join('');
+}
+function pickC(el,c){
+  _gc=c;
+  document.querySelectorAll('.cswatch').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+}
+
+/* ─ inject drag handle + checkbox (idempotent) ─ */
+function injectControls(){
+  document.querySelectorAll('tbody tr.mrow').forEach(tr=>{
+    const nm=tr.dataset.nm;
+    if(!nm) return;
+    const tdn=tr.querySelector('.tdn');
+    if(!tdn) return;
+
+    // Insert drag handle once
+    if(!tdn.querySelector('.drag-handle')){
+      const dh=document.createElement('span');
+      dh.className='drag-handle';
+      dh.innerHTML='⠿⠿';
+      dh.title='Drag to reorder';
+      tdn.insertBefore(dh, tdn.firstChild);
+    }
+    // Insert checkbox once
+    if(!tdn.querySelector('.row-cb')){
+      const cb=document.createElement('input');
+      cb.type='checkbox'; cb.className='row-cb';
+      cb.addEventListener('change',()=>toggleSel(nm,tr,cb));
+      const dh=tdn.querySelector('.drag-handle');
+      tdn.insertBefore(cb, dh?dh.nextSibling:tdn.firstChild);
+    }
+
+    // Sync checkbox
+    const cb=tdn.querySelector('.row-cb');
+    if(cb) cb.checked=S.sel.has(nm);
+
+    // Attach drag events once
+    if(!tr.dataset.de){
+      tr.dataset.de='1';
+      tr.draggable=true;
+      tr.addEventListener('dragstart', dStart);
+      tr.addEventListener('dragover',  dOver);
+      tr.addEventListener('dragleave', dLeave);
+      tr.addEventListener('drop',      dDrop);
+      tr.addEventListener('dragend',   dEnd);
+    }
+
+    applyGrpStyle(tr, nm);
+  });
+}
+
+/* ─ group color accent ─ */
+function applyGrpStyle(tr, nm){
+  const grp=S.groups.find(g=>g.members.includes(nm));
+  if(grp){ tr.classList.add('in-grp'); tr.style.setProperty('--gc',grp.color); }
+  else   { tr.classList.remove('in-grp'); tr.style.removeProperty('--gc'); }
+  tr.classList.toggle('row-sel', S.sel.has(nm));
+  const cb=tr.querySelector('.row-cb');
+  if(cb) cb.checked=S.sel.has(nm);
+}
+
+/* ─ selection ─ */
+function toggleSel(nm,tr,cb){
+  if(S.sel.has(nm)){ S.sel.delete(nm); tr.classList.remove('row-sel'); }
+  else             { S.sel.add(nm);    tr.classList.add('row-sel'); }
+  cb.checked=S.sel.has(nm);
+  updSelBar();
+}
+function clearSel(){
+  S.sel.clear();
+  document.querySelectorAll('tbody tr.mrow').forEach(tr=>{
+    tr.classList.remove('row-sel');
+    const cb=tr.querySelector('.row-cb'); if(cb) cb.checked=false;
+  });
+  updSelBar();
+}
+function updSelBar(){
+  const n=S.sel.size;
+  g('sel-bar').classList.toggle('show',n>0);
+  g('sel-n').textContent=n;
+}
+
+/* ─ drag state ─ */
+let _dNm=null, _dTr=null;
+
+function dStart(e){
+  if(!S.arrange){ e.preventDefault(); return; }
+  _dNm=this.dataset.nm; _dTr=this;
+  this.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain',_dNm);
+  ensureOrder();
+}
+function dOver(e){
+  if(!_dNm||this===_dTr) return;
+  e.preventDefault(); e.dataTransfer.dropEffect='move';
+  const mid=this.getBoundingClientRect().top+this.getBoundingClientRect().height/2;
+  this.classList.toggle('drop-above',e.clientY<mid);
+  this.classList.toggle('drop-below',e.clientY>=mid);
+}
+function dLeave(){ this.classList.remove('drop-above','drop-below'); }
+function dDrop(e){
+  e.preventDefault();
+  if(!_dNm||this===_dTr){ this.classList.remove('drop-above','drop-below'); return; }
+  const tNm=this.dataset.nm;
+  const before=this.classList.contains('drop-above');
+  this.classList.remove('drop-above','drop-below');
+  // reorder
+  S.customOrder=S.customOrder.filter(n=>n!==_dNm);
+  const ti=S.customOrder.indexOf(tNm);
+  if(ti===-1) S.customOrder.push(_dNm);
+  else S.customOrder.splice(before?ti:ti+1,0,_dNm);
+  rerender();
+}
+function dEnd(){
+  this.classList.remove('dragging','drop-above','drop-below');
+  _dNm=null; _dTr=null;
+}
+
+/* ─ ensure custom order exists ─ */
+function ensureOrder(){
+  if(!S.customOrder){
+    S.customOrder=getVisRows().map(r=>r.nm);
+    addResetBtn();
+  }
+}
+
+/* ─ move selected to top ─ */
+function moveTop(){
+  if(!S.sel.size) return;
+  ensureOrder();
+  const sel=[...S.sel];
+  S.customOrder=[...sel,...S.customOrder.filter(n=>!sel.includes(n))];
+  clearSel();
+  rerender();
+}
+
+/* ─ reset order button ─ */
+function addResetBtn(){
+  if(g('rst-ord')) return;
+  const tb=document.querySelector('.toolbar');
+  const d=document.createElement('div');
+  d.className='ts'; d.style.paddingLeft='14px';
+  d.innerHTML='<button class="sbtn" id="rst-ord" onclick="resetOrder()">↺ Reset Order</button>';
+  tb.appendChild(d);
+}
+function resetOrder(){
+  S.customOrder=null;
+  const b=g('rst-ord'); if(b) b.closest('.ts').remove();
+  renderFull();
+}
+
+/* ─ get current visible rows in order ─ */
+function getVisRows(){
+  const f=filtered();
+  if(!S.customOrder) return sorted(f);
+  const map=new Map(f.map(r=>[r.nm,r]));
+  return[
+    ...S.customOrder.filter(n=>map.has(n)).map(n=>map.get(n)),
+    ...f.filter(r=>!S.customOrder.includes(r.nm))
+  ];
+}
+
+/* ─ makeRow: single <tr> for one media ─ */
+function makeRow(r, grpColor){
+  const avctr=r.vaAvg>0?r.caAvg/r.vaAvg:0;
+  const vd=S.dates.slice(S.drFrom,S.drTo+1);
+  let cells='';
+  cells+=`<td class="td-v td-avg">${r.vaAvg?fD(r.vaAvg):'<span class="nz">—</span>'}</td>`;
+  cells+=`<td class="td-c td-avg">${r.caAvg?fD(r.caAvg):'<span class="nz">—</span>'}</td>`;
+  cells+=`<td class="td-r td-avg-last"><span class="nr ${cc(avctr,r.vaAvg)}">${r.vaAvg>0?fP(avctr):'—'}</span></td>`;
+  vd.forEach((d,j)=>{
+    const di=S.drFrom+j,v=r.vd[di]||0,c=r.cd[di]||0,rt=v>0?c/v:0;
+    const last=j===vd.length-1;
+    cells+=`<td class="td-v${last?' td-last':''}">${v?`<span class="nv">${fN(v)}</span>`:'<span class="nz">—</span>'}</td>`;
+    cells+=`<td class="td-c">${c?`<span class="nc">${fN(c)}</span>`:'<span class="nz">—</span>'}</td>`;
+    cells+=`<td class="td-r${last?' td-last':''}"><span class="nr ${cc(rt,v)}">${v>0?fP(rt):'—'}</span></td>`;
+  });
+  const gcStyle=grpColor?` style="--gc:${grpColor}"`:'' ;
+  const gcCls  =grpColor?'in-grp':'';
+  return`<tr class="mrow ${gcCls}" data-nm="${esc(r.nm)}"${gcStyle}>
+    <td class="tdn"><div class="nm" title="${esc(r.nm)}">${esc(r.nm)}</div></td>${cells}
+  </tr>`;
+}
+
+/* ─ group modal ─ */
+function openGrpModal(){
+  if(!S.sel.size){ toast('Select at least one media row first'); return; }
+  initColorRow(); _gc=GCOLS[0];
+  g('grp-inp').value='';
+  g('modal-bg').classList.add('open');
+  setTimeout(()=>g('grp-inp').focus(),80);
+}
+function closeGrpModal(){ g('modal-bg').classList.remove('open'); }
+
+function confirmGrp(){
+  const name=g('grp-inp').value.trim()||('Group '+_gseq);
+  const id='g'+ (_gseq++);
+  const members=[...S.sel];
+  // remove from existing groups
+  S.groups.forEach(grp=>{ grp.members=grp.members.filter(m=>!members.includes(m)); });
+  S.groups=S.groups.filter(grp=>grp.members.length>0);
+  S.groups.push({id,name,color:_gc,members,collapsed:false});
+  // bring group to top of custom order
+  ensureOrder();
+  S.customOrder=[...members,...S.customOrder.filter(n=>!members.includes(n))];
+  closeGrpModal();
+  clearSel();
+  rerender();
+  toast(`✓ Group "${name}" — ${members.length} items`);
+}
+
+function togGrp(id){
+  const grp=S.groups.find(g=>g.id===id);
+  if(grp){ grp.collapsed=!grp.collapsed; rerender(); }
+}
+function delGrp(id){
+  S.groups=S.groups.filter(g=>g.id!==id);
+  rerender();
+}
+
+/* ─ main render — always used ─ */
+function render(){
+  if(S.customOrder||S.groups.length){ rerender(); }
+  else { renderFull(); }
+}
+function renderFull(){
+  const f=filtered(),so=sorted(f);
+  updKPI(f);bHead();
+  g('tbody').innerHTML=so.map(r=>S.cmp?rowCmp(r,0):makeRow(r,null)).join('');
+  document.querySelectorAll('tbody tr.mrow').forEach((tr,i)=>{ tr.dataset.nm=so[i].nm; });
+  injectControls();
+  if(S.arrange) g('tbody').classList.add('arrange-on');
+  g('rchip').innerHTML=`<strong>${so.length}</strong> media`;
+  syncSB();
+}
+function rerender(){
+  const f=filtered();
+  updKPI(f);bHead();
+  renderBodyOrdered(getVisRows());
+  if(S.arrange) g('tbody').classList.add('arrange-on');
+  g('rchip').innerHTML=`<strong>${getVisRows().length}</strong> media`;
+  syncSB();
+}
+function renderBodyOrdered(rows){
+  const tb=g('tbody');
+  if(!rows.length){
+    tb.innerHTML=`<tr><td colspan="100"><div class="empty"><div class="ei">🔍</div><p>No results — adjust filters</p></div></td></tr>`;
+    return;
+  }
+  const html=[], done=new Set();
+  for(const grp of S.groups){
+    const gRows=rows.filter(r=>grp.members.includes(r.nm)&&!done.has(r.nm));
+    if(!gRows.length) continue;
+    html.push(`<tr class="grp-hdr"><td colspan="999"><div class="grp-hdr-inner">
+      <span class="g-bar" style="background:${grp.color}"></span>
+      <button class="g-tog" onclick="togGrp('${grp.id}')">${grp.collapsed?'▶':'▼'}</button>
+      <span class="g-lbl">${esc(grp.name)}</span>
+      <span class="g-cnt">(${gRows.length} media)</span>
+      <button class="g-del" onclick="delGrp('${grp.id}')">✕ Ungroup</button>
+    </div></td></tr>`);
+    if(!grp.collapsed){ gRows.forEach(r=>{ html.push(makeRow(r,grp.color)); done.add(r.nm); }); }
+    else { gRows.forEach(r=>done.add(r.nm)); }
+  }
+  rows.filter(r=>!done.has(r.nm)).forEach(r=>html.push(makeRow(r,null)));
+  tb.innerHTML=html.join('');
+  injectControls();
+}
+
+/* keyboard shortcuts */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && g('modal-bg').classList.contains('open')){ confirmGrp(); return; }
+  if(e.key==='Escape'){ closeGrpModal(); }
+});
+
+</script>
+</body>
+</html>
