@@ -387,6 +387,148 @@ tr:nth-child(even) .td-delta { background:#E8EDF5; }
 .mbtn-ok:hover{background:#1D4ED8}
 .mbtn-cancel{background:var(--surf2);color:var(--txt2);border:1px solid var(--bdr);font-family:inherit;font-size:12px;font-weight:600;padding:8px 16px;border-radius:6px;cursor:pointer}
 
+/* ─ SECTION ANALYSIS PANEL ────────────────────────── */
+#sect-panel{
+  display:none;overflow-y:auto;
+  height:calc(100vh - var(--HH) - var(--TH) - 63px);
+  padding:16px 20px;background:var(--bg);
+}
+.sect-header{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:10px;
+  padding:14px 18px;margin-bottom:14px;box-shadow:var(--sh);
+  display:flex;flex-direction:column;gap:10px;
+}
+.sect-title{font-size:14px;font-weight:800;color:var(--txt);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sect-meta{display:flex;gap:10px;flex-wrap:wrap}
+.sect-stat{
+  display:flex;flex-direction:column;gap:2px;
+  background:var(--surf2);border:1px solid var(--bdr);border-radius:7px;
+  padding:8px 14px;min-width:110px;
+}
+.sect-stat-l{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);font-family:'JetBrains Mono',monospace}
+.sect-stat-v{font-size:20px;font-weight:800;color:var(--txt);font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.sect-legend{
+  display:flex;align-items:center;gap:10px;font-size:11px;
+  color:var(--txt2);flex-wrap:wrap;padding-top:8px;
+  border-top:1px solid var(--bdr);
+}
+.sect-legend-lbl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--txt3);margin-right:4px;flex-shrink:0}
+.sect-tables{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sect-block{background:var(--surf);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;box-shadow:var(--sh)}
+.sect-block-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 16px;
+}
+.rcbp-hdr{background:#1A3A7A;color:#fff;border-bottom:3px solid var(--cA)}
+.non-rcbp-hdr{background:#14532D;color:#fff;border-bottom:3px solid #16A34A}
+.sect-type-label{font-size:13px;font-weight:800}
+.sect-count{
+  background:rgba(255,255,255,.18);border-radius:12px;
+  padding:2px 10px;font-size:10px;font-family:'JetBrains Mono',monospace;
+}
+.sect-tbl{width:100%;border-collapse:collapse}
+.sect-thead tr{background:var(--brand2)}
+.sect-thead th{
+  color:rgba(255,255,255,.85);font-size:9px;font-weight:700;
+  letter-spacing:.6px;text-transform:uppercase;padding:7px 10px;
+  text-align:right;border-bottom:1px solid rgba(255,255,255,.1);
+  white-space:nowrap;
+}
+.sect-th-name{text-align:left!important;min-width:170px}
+.sect-th-v{color:#93C5FD!important;min-width:80px}
+.sect-th-c{color:#86EFAC!important;min-width:80px}
+.sect-th-r{color:#FCD34D!important;font-weight:800!important;min-width:70px}
+.sect-th-tag{text-align:center!important;min-width:95px}
+.sect-tr{border-bottom:1px solid var(--bdr);transition:filter .1s}
+.sect-tr:hover{filter:brightness(.97)}
+.sect-tr:nth-child(even){background:#FAFBFD}
+.sect-tr.best-card{background:#FFFBEB!important}
+.sect-tr.best-card .sect-td-name{border-left:3px solid #D97706}
+.sect-td-name{
+  text-align:left;padding:7px 10px;
+  vertical-align:middle;min-width:170px;max-width:240px;
+}
+.sect-td{
+  padding:7px 10px;text-align:right;
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  vertical-align:middle;white-space:nowrap;
+}
+.sect-td-v{background:var(--v-bg);border-right:1px solid var(--v-bdr)}
+.sect-td-c{background:var(--c-bg);border-right:1px solid var(--c-bdr)}
+.sect-td-r{background:var(--r-bg);border-right:2px solid var(--bdr2)}
+.sect-td-tag{text-align:center;padding:6px 10px;background:var(--surf)}
+.sect-tr:nth-child(even) .sect-td-v{background:#E5EFFF}
+.sect-tr:nth-child(even) .sect-td-c{background:#E4F9ED}
+.sect-tr:nth-child(even) .sect-td-r{background:#FFF0E0}
+.sect-card-name{
+  font-size:11px;font-weight:700;color:var(--txt);
+  font-family:'JetBrains Mono',monospace;display:block;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.sect-rank-idx{font-size:9px;color:var(--txt3);font-family:'JetBrains Mono',monospace;display:block;margin-top:1px}
+.best-badge{
+  display:inline-block;background:#FEF3C7;border:1px solid #FCD34D;
+  color:#92400E;font-size:9px;font-weight:700;
+  padding:1px 7px;border-radius:10px;margin-bottom:2px;
+}
+.sect-empty{padding:32px;text-align:center;color:var(--txt3);font-size:12px;font-weight:600}
+.tag-badge{
+  display:inline-flex;align-items:center;
+  padding:3px 9px;border-radius:10px;
+  font-size:10px;font-weight:700;letter-spacing:.3px;white-space:nowrap;
+}
+.tag-scale   {background:#DCFCE7;color:#15803D;border:1px solid #86EFAC}
+.tag-test    {background:#DBEAFE;color:#1D4ED8;border:1px solid #93C5FD}
+.tag-optimize{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A}
+.tag-remove  {background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}
+.tsel.sect-active{border-color:var(--acc)!important;background:var(--acc-lt)!important;color:var(--acc)!important;font-weight:700!important}
+/* Period selector buttons */
+.sp-grp{display:flex;gap:3px;flex-shrink:0}
+.sp-btn{
+  background:var(--surf2);border:1.5px solid var(--bdr);
+  color:var(--txt2);font-size:11px;font-weight:600;
+  padding:4px 11px;border-radius:5px;cursor:pointer;
+  transition:.12s;font-family:inherit;white-space:nowrap;
+}
+.sp-btn:hover:not(.on){border-color:var(--acc);color:var(--acc)}
+.sp-btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+/* Sticky card-name column inside section tables */
+.sth-sticky{
+  position:sticky;left:0;z-index:90;
+  background:var(--brand2);text-align:left;
+  padding:7px 12px;min-width:190px;max-width:190px;
+  border-right:2px solid rgba(56,189,248,.5);
+  color:rgba(255,255,255,.85);font-size:9px;font-weight:700;
+  letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;
+}
+.sth-sticky-td{
+  position:sticky;left:0;z-index:20;
+  background:#fff;
+  padding:7px 10px;
+  min-width:190px;max-width:210px;
+  border-right:2px solid var(--bdr2);
+  vertical-align:middle;
+}
+.sect-tr:nth-child(even) .sth-sticky-td{background:#FAFBFD}
+.sect-tr.best-card .sth-sticky-td{background:#FFFBEB!important;border-left:3px solid #D97706}
+/* Date-group span header in section tables */
+.sect-th-grp{
+  background:var(--brand2);color:rgba(255,255,255,.85);
+  font-size:10px;font-weight:700;padding:5px 8px;
+  text-align:center;border-right:2px solid rgba(255,255,255,.15);
+  white-space:nowrap;letter-spacing:.3px;line-height:1.5;
+  min-width:228px;
+}
+/* override sect-tables to stack vertically now */
+.sect-tables{display:flex!important;flex-direction:column!important;gap:0!important}
+/* Combined section table header */
+.combined-hdr{background:var(--brand);color:#fff;border-bottom:3px solid #38BDF8}
+/* Source badges — shown in card name cell to indicate which pages contributed */
+.src-badge{display:inline-block;font-size:8px;font-weight:700;padding:1px 6px;border-radius:8px;vertical-align:middle;white-space:nowrap}
+.src-badge.both{background:#EDE9FE;color:#6D28D9;border:1px solid #C4B5FD}
+.src-badge.rcbp{background:#DBEAFE;color:#1D4ED8;border:1px solid #93C5FD}
+.src-badge.std {background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7}
+
 </style>
 </head>
 <body>
@@ -466,6 +608,19 @@ tr:nth-child(even) .td-delta { background:#E8EDF5; }
       <button class="cbtn" id="arrtgl" onclick="toggleArrange()"><span class="cdot" style="background:#F59E0B"></span>Arrange</button>
     </div>
     <div class="ts" style="padding-left:14px">
+      <span class="tl">Section</span>
+      <select class="tsel" id="sect-sel" onchange="onSectionChange(this.value)" style="min-width:165px">
+        <option value="">All Sections</option>
+        <option value="Curations Shop">Curations Shop</option>
+        <option value="Everything UPI">Everything UPI</option>
+        <option value="Hero">Hero</option>
+        <option value="Nuance">Nuance</option>
+        <option value="Recharges & Bills">Recharges & Bills</option>
+        <option value="Top Brands">Top Brands</option>
+        <option value="What More">What More</option>
+      </select>
+    </div>
+    <div class="ts" style="padding-left:14px">
       <span class="rchip" id="rchip">— media</span>
     </div>
   </div>
@@ -508,6 +663,9 @@ tr:nth-child(even) .td-delta { background:#E8EDF5; }
     <div class="li"><span style="color:var(--red);font-weight:700">&lt;3%</span>&nbsp;<span style="color:var(--txt3)">low</span></div>
     <span style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--txt3)">Each date = 3 columns: Views | Clicks | CTR</span>
   </div>
+
+  <!-- SECTION ANALYSIS PANEL -->
+  <div id="sect-panel"></div>
 
   <!-- TABLE -->
   <div class="twrap" id="twrap">
@@ -618,23 +776,33 @@ function parse(raw,fname){
   const mid=Math.max(1,Math.floor(dates.length/2));
   S.cAf=0;S.cAt=mid-1;S.cBf=mid;S.cBt=dates.length-1;
 
-  const vm={},cm={};
+  // vm/cm keyed by LOWERCASE media name so case variants (Hero_Scan vs hero_scan)
+  // accumulate into the same row instead of creating duplicates.
+  const vm={},cm={};   // key → {avg, dv, nm (original first-seen name)}
   for(const r of raw){
     // Support all variants of event type and media name columns
     const et=s(getField(r,'Event_Type','Events / Unique users','events/unique users','event type')).toUpperCase();
     const nm=s(getField(r,'Media_Name','media_name','MEDIA_NAME','MediaName','media name'));
     if(!nm)continue;
+    const key=nm.toLowerCase(); // normalise case for dedup
     const avg=pn(getField(r,'Average','average')||0);
     const dv=dates.map(d=>pn(r[d]||0));
-    if(et==='MEDIA_VIEW') vm[nm]={avg,dv};
-    if(et==='MEDIA_CLICK')cm[nm]={avg,dv};
+    if(et==='MEDIA_VIEW'){
+      if(!vm[key]){ vm[key]={avg,dv,nm}; }
+      else{ vm[key].avg+=avg; vm[key].dv=vm[key].dv.map((v,i)=>v+(dv[i]||0)); }
+    }
+    if(et==='MEDIA_CLICK'){
+      if(!cm[key]){ cm[key]={avg,dv,nm}; }
+      else{ cm[key].avg+=avg; cm[key].dv=cm[key].dv.map((v,i)=>v+(dv[i]||0)); }
+    }
   }
   const all=[...new Set([...Object.keys(vm),...Object.keys(cm)])];
-  S.rows=all.map(nm=>({
-    nm,page:gp(nm),
-    vaAvg:(vm[nm]||{avg:0}).avg,caAvg:(cm[nm]||{avg:0}).avg,
-    vd:vm[nm]?vm[nm].dv:dates.map(()=>0),
-    cd:cm[nm]?cm[nm].dv:dates.map(()=>0),
+  S.rows=all.map(key=>({
+    nm:(vm[key]||cm[key]).nm,   // preserve original display name
+    page:gp((vm[key]||cm[key]).nm),
+    vaAvg:(vm[key]||{avg:0}).avg,caAvg:(cm[key]||{avg:0}).avg,
+    vd:vm[key]?vm[key].dv:dates.map(()=>0),
+    cd:cm[key]?cm[key].dv:dates.map(()=>0),
   }));
 
   buildPsel();buildDsel();buildCsel();render();
@@ -1476,6 +1644,12 @@ function delGrp(id){
 
 /* ─ main render — always used ─ */
 function render(){
+  if(S.section){
+    const f=filtered();
+    updKPI(f);
+    renderSectionPanel(S.section);
+    return;
+  }
   if(S.customOrder||S.groups.length){ rerender(); }
   else { renderFull(); }
 }
@@ -1527,6 +1701,433 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter' && g('modal-bg').classList.contains('open')){ confirmGrp(); return; }
   if(e.key==='Escape'){ closeGrpModal(); }
 });
+
+/* ═══════════════════ SECTION ANALYSIS ═══════════════════════
+   MEDIA_MAP: the source-of-truth lookup built from Book2.xlsx.
+   Key  = lowercase media name (exact match from raw data).
+   Val  = { sec: section name, name: combined display name }.
+
+   groupSectionCards() first checks MEDIA_MAP for each media row.
+   If found → use sec/name from map.
+   If not   → fall back to prefix-pattern detection (SECT_DEFS).
+
+   This means even messy variants (typos, spacing, unusual prefixes)
+   like "Credit card 2__Nuance_popcardmilestone" resolve correctly.
+════════════════════════════════════════════════════════════════ */
+
+/* ── Lookup map (generated from mapping file) ── */
+const MEDIA_MAP = {
+  "pophomenew_everything upi_payfriends": {sec:"Everything UPI", name:"payfriends"},
+  "pophomenew_everything upi_tobank": {sec:"Everything UPI", name:"tobank"},
+  "pophomenew_everything upi_checkbalance": {sec:"Everything UPI", name:"checkbalance"},
+  "pophomenew_everything upi_transactionhistory": {sec:"Everything UPI", name:"transactionhistory"},
+  "pophomenew rcbp__curations_shop_1604_2": {sec:"Curations Shop", name:"Shop_1604_2"},
+  "pophomenew rcbp_everything upi_payfriends": {sec:"Everything UPI", name:"payfriends"},
+  "pophomenew rcbp_everything upi_tobank": {sec:"Everything UPI", name:"tobank"},
+  "pophomenew rcbp_everything upi_checkbalance": {sec:"Everything UPI", name:"checkbalance"},
+  "pophomenew rcbp_everything upi_transactionhistory": {sec:"Everything UPI", name:"transactionhistory"},
+  "pophomenew__curations_shop_1604_2": {sec:"Curations Shop", name:"Shop_1604_2"},
+  "pophomenew rcbp_recharges and bills_prepaid": {sec:"Recharges & Bills", name:"Prepaid"},
+  "pophomenew rcbp_recharges and bills_creditcard": {sec:"Recharges & Bills", name:"Credit card"},
+  "pophomenew rcbp_recharges and bills_postpaid": {sec:"Recharges & Bills", name:"Postpaid"},
+  "pophomenew__curations_shop_1604_1": {sec:"Curations Shop", name:"Shop_1604_1"},
+  "pophomenew rcbp__curations_shop_1604_3": {sec:"Curations Shop", name:"Shop_1604_3"},
+  "pophomenew rcbp__curations_shop_1604_5": {sec:"Curations Shop", name:"Shop_1604_5"},
+  "pophomenew__curations_shop_1604_5": {sec:"Curations Shop", name:"Shop_1604_5"},
+  "pophomenew rcbp__curations_shop_1604_1": {sec:"Curations Shop", name:"Shop_1604_1"},
+  "pophomenew__curations_shop_1604_3": {sec:"Curations Shop", name:"Shop_1604_3"},
+  "pophomenew rcbp__curations_shop_1604_4": {sec:"Curations Shop", name:"Shop_1604_4"},
+  "pophomenew__curations_shop_1604_4": {sec:"Curations Shop", name:"Shop_1604_4"},
+  "pophomenew__hero_scan": {sec:"Hero", name:"Scan"},
+  "pophomenew__hero_shop": {sec:"Hero", name:"Shop"},
+  "pophomenew rcbp__hero_scan": {sec:"Hero", name:"Scan"},
+  "pophomenew rcbp__hero_shop": {sec:"Hero", name:"Shop"},
+  "pophomenew__hero_card": {sec:"Hero", name:"Card"},
+  "pophomenew rcbp__hero_recharge": {sec:"Hero", name:"Recharge"},
+  "pophomenew rcbp__hero_card": {sec:"Hero", name:"Card"},
+  "pophomenew__hero_upto5scan": {sec:"Hero", name:"Scan for Rupay"},
+  "pophomenew__hero_stockup": {sec:"Hero", name:"Shop"},
+  "pophomenew rcbp__hero_upto5scan": {sec:"Hero", name:"Scan for Rupay"},
+  "pophomenew rcbp__hero_flat5scan": {sec:"Hero", name:"Scan for POP Card User"},
+  "pophomenew__hero_flat5scan": {sec:"Hero", name:"Scan for POP Card User"},
+  "pophomenew rcbp__hero_stockup": {sec:"Hero", name:"Shop"},
+  "pophomenew rcbp__hero_rechargepop": {sec:"Hero", name:"Recharge"},
+  "pophomenew__nuance_popcoins_winner_league": {sec:"Nuance", name:"POPCOINS_Winner_league"},
+  "pophomenew__nuance_shop": {sec:"Nuance", name:"Shop"},
+  "pophomenew__nuance_rupay_cash_back_carnival": {sec:"Nuance", name:"Rupay_cash_back_carnival"},
+  "pophomenew rcbp__nuance_shop": {sec:"Nuance", name:"Shop"},
+  "pophomenew rcbp__nuance_upicarnival": {sec:"Nuance", name:"upicarnival"},
+  "pophomenew rcbp__nuance_rupay_cash_back_carnival": {sec:"Nuance", name:"Rupay_cash_back_carnival"},
+  "pophomenew rcbp__nuance_cardsetuponrcbp": {sec:"Nuance", name:"cardsetuponrcbp"},
+  "pophomenew__nuance_nonshopper": {sec:"Nuance", name:"cardsetuponrcbp"},
+  "pophomenew__nuance_upicarnival": {sec:"Nuance", name:"upicarnival"},
+  "pophomenew rcbp__nuance_nonshopper": {sec:"Nuance", name:"cardsetuponrcbp"},
+  "pophomenew__nuance_upilinking": {sec:"Nuance", name:"upilinking"},
+  "pophomenew rcbp__nuance_popcoins_winner_league": {sec:"Nuance", name:"POPCOINS_Winner_league"},
+  "pophomenew__nuance_iphonestreak": {sec:"Nuance", name:"iphonestreak"},
+  "pophomenew rcbp__nuance_upilinking": {sec:"Nuance", name:"upilinking"},
+  "pophomenew__nuance_resumepopcard": {sec:"Nuance", name:"resumepopcard"},
+  "pophomenew__nuance_cardsetuponrcbp": {sec:"Nuance", name:"cardsetuponrcbp"},
+  "pophomenew rcbp__nuance_resumepopcard": {sec:"Nuance", name:"resumepopcard"},
+  "pophomenew__nuance_firsttxn": {sec:"Nuance", name:"firsttxn"},
+  "pophomenew rcbp__nuance_popcardmilestone": {sec:"Nuance", name:"popcardmilestone"},
+  "pophomenew__nuance_complete3rdtxn": {sec:"Nuance", name:"complete3rdtxn"},
+  "pophomenew__nuance_complete2ndtxn": {sec:"Nuance", name:"complete2ndtxn"},
+  "pophomenew rcbp__nuance_popcardbill": {sec:"Nuance", name:"popcardbill"},
+  "pophomenew__nuance_complete4thtxn": {sec:"Nuance", name:"complete4thtxn"},
+  "pophomenew__ nuance_shop": {sec:"Nuance", name:"Shop"},
+  "pophomenew rcbp__nuance_firsttxn": {sec:"Nuance", name:"firsttxn"},
+  "pophomenew rcbp__nuance_complete3rdtxn": {sec:"Nuance", name:"complete3rdtxn"},
+  "pophomenew__nuance_popcardmilestone": {sec:"Nuance", name:"popcardmilestone"},
+  "pophomenew rcbp__nuance_complete2ndtxn": {sec:"Nuance", name:"complete2ndtxn"},
+  "pophomenew rcbp__ nuance_shop": {sec:"Nuance", name:"Shop"},
+  "pophomenew__nuance_complete5thtxn": {sec:"Nuance", name:"complete5thtxn"},
+  "pophomenew rcbp__nuance_complete4thtxn": {sec:"Nuance", name:"complete4thtxn"},
+  "pophomenew rcbp__nuance_iphonestreak": {sec:"Nuance", name:"iphonestreak"},
+  "pophomenew rcbp__nuance_complete5thtxn": {sec:"Nuance", name:"complete5thtxn"},
+  "credit card 2__nuance_popcardmilestone": {sec:"Nuance", name:"popcardmilestone"},
+  "pophomenew__nuance_popcardlinking": {sec:"Nuance", name:"popcardlinking"},
+  "pophomenew__nuance_iplelectronics": {sec:"Nuance", name:"iplelectronics"},
+  "pophomenew rcbp__nuance shop": {sec:"Nuance", name:"Shop"},
+  "pophomenew rcbp__nuance_popcardlinking": {sec:"Nuance", name:"popcardlinking"},
+  "pophomenew__nuance_rupaylinking": {sec:"Nuance", name:"rupaylinking"},
+  "pophomenew__nuance_stockup": {sec:"Nuance", name:"stockup"},
+  "pophomenew__nuance_popcardactivation": {sec:"Nuance", name:"popcardactivation"},
+  "pophomenew rcbp__nuance_stockup": {sec:"Nuance", name:"stockup"},
+  "pophomenew rcbp__nuance_popcardactivation": {sec:"Nuance", name:"popcardactivation"},
+  "pophomenew rcbp__nuance_rupaylinking": {sec:"Nuance", name:"rupaylinking"},
+  "pophomenew__nuance shop": {sec:"Nuance", name:"Shop"},
+  "pophomenew__naunce shop": {sec:"Nuance", name:"Shop"},
+  "pophomenew rcbp__naunce shop": {sec:"Nuance", name:"Shop"},
+  "pophomenew__top_brands_puma": {sec:"Top Brands", name:"puma"},
+  "pophomenew__top_brands_superyou": {sec:"Top Brands", name:"superyou"},
+  "pophomenew__top_brands_farmley": {sec:"Top Brands", name:"FARMLEY"},
+  "pophomenew__top_brands_asian": {sec:"Top Brands", name:"Asian"},
+  "pophomenew__top_brands_thesouledstore": {sec:"Top Brands", name:"thesouledstore"},
+  "pophomenew__top_brands_yogabar": {sec:"Top Brands", name:"yogabar"},
+  "pophomenew__top_brands_cetaphil": {sec:"Top Brands", name:"cetaphil"},
+  "pophomenew__top_brands_milton": {sec:"Top Brands", name:"milton"},
+  "pophomenew__top_brands_nike": {sec:"Top Brands", name:"nike"},
+  "pophomenew__top_brands_portronics": {sec:"Top Brands", name:"portronics"},
+  "pophomenew rcbp__top_brands_puma": {sec:"Top Brands", name:"puma"},
+  "pophomenew rcbp__top_brands_superyou": {sec:"Top Brands", name:"superyou"},
+  "pophomenew__top_brands_campussutra": {sec:"Top Brands", name:"campussutra"},
+  "pophomenew rcbp__top_brands_farmley": {sec:"Top Brands", name:"FARMLEY"},
+  "pophomenew rcbp__top_brands_asian": {sec:"Top Brands", name:"Asian"},
+  "pophomenew rcbp__top_brands_thesouledstore": {sec:"Top Brands", name:"thesouledstore"},
+  "pophomenew rcbp__top_brands_yogabar": {sec:"Top Brands", name:"yogabar"},
+  "pophomenew rcbp__top_brands_cetaphil": {sec:"Top Brands", name:"cetaphil"},
+  "pophomenew rcbp__top_brands_milton": {sec:"Top Brands", name:"milton"},
+  "pophomenew rcbp__top_brands_nike": {sec:"Top Brands", name:"nike"},
+  "pophomenew rcbp__top_brands_portronics": {sec:"Top Brands", name:"portronics"},
+  "pophomenew__top_brands_dot&key": {sec:"Top Brands", name:"dot&key"},
+  "pophomenew rcbp__top_brands_dot&key": {sec:"Top Brands", name:"dot&key"},
+  "pophomenew__top_brands_plum": {sec:"Top Brands", name:"plum"},
+  "pophomenew rcbp__top_brands_campussutra": {sec:"Top Brands", name:"campussutra"},
+  "pophomenew rcbp__top_brands_alpino": {sec:"Top Brands", name:"Alpino"},
+  "pophomenew__top_brands_alpino": {sec:"Top Brands", name:"alpino"},
+  "pophomenew rcbp__top_brands_plum": {sec:"Top Brands", name:"plum"},
+  "pophomenew rcbp__what_more_applynow": {sec:"What More", name:"Apply Now POPcard"},
+  "pophomenew__what_more_applynow": {sec:"What More", name:"Apply Now POPcard"},
+  "pophomenew rcbp__whatmore_shop": {sec:"What More", name:"Shop"},
+  "pophomenew__whatmore_shop": {sec:"What More", name:"Shop"},
+  "pophomenew__what_more_rupaymilestone": {sec:"What More", name:"RuPayMILESTONE"},
+  "pophomenew rcbp__what_more_prepaidpopcard": {sec:"What More", name:"prepaidpopcard"},
+  "pophomenew__what_more_popcardclaimrewards": {sec:"What More", name:"popcardclaimrewards"},
+  "pophomenew rcbp__what_more_rupaymilestone": {sec:"What More", name:"RuPayMILESTONE"},
+  "pophomenew rcbp__what_more_resumepopcard": {sec:"What More", name:"Resumepopcard"},
+  "pophomenew rcbp__what_more_creditcardbill": {sec:"What More", name:"creditcardbill"},
+  "pophomenew rcbp__what_more_prepaidrecharge": {sec:"What More", name:"PREPAIDRECHARGE"},
+  "pophomenew__what_more_resumepopcard": {sec:"What More", name:"Resumepopcard"},
+  "pophomenew rcbp__what_more_popcardclaimrewards": {sec:"What More", name:"popcardclaimrewards"},
+  "pophomenew rcbp__what_more_creditcardbillpopcard": {sec:"What More", name:"creditcardbillpopcard"}
+};
+
+/* ── Fallback section defs (pattern-based, for media not in map) ── */
+const SECT_DEFS = {
+  'Hero':             { match:['hero_'],               normPrefix:'hero_' },
+  'Nuance':           { match:['nuance_','nuance '],   normPrefix:'nuance_' },
+  'Top Brands':       { match:['top_brands_','top brands_'], normPrefix:'top_brands_' },
+  'What More':        { match:['what_more_','whatmore_'], normPrefix:'what_more_' },
+  'Everything UPI':   { match:['everything upi_','everything_upi_'], normPrefix:'everything upi_' },
+  'Recharges & Bills':{ match:['recharges and bills_','recharge_'], normPrefix:'recharges and bills_' },
+  'Curations Shop':   { match:['curations_shop_','curations_'], normPrefix:'curations_' },
+};
+
+S.section    = '';
+S.sectPeriod = 'daily';
+
+/* ── RCBP detection: media name contains 'rcbp' ── */
+function isRCBP(nm){ return nm.toLowerCase().includes('rcbp'); }
+
+/* ── Resolve a media name via map first, then pattern fallback ──
+   Returns { sec, name, isRCBP } or null if not found.
+── */
+function resolveMedia(nm){
+  const key = nm.toLowerCase().trim();
+  // 1. Exact map lookup
+  if(MEDIA_MAP[key]) return { ...MEDIA_MAP[key], rcbp: isRCBP(nm) };
+  // 2. Fuzzy: try collapsing multiple spaces → single underscore
+  const fuzzy = key.replace(/\s+/g,'_').replace(/__+/g,'_');
+  for(const [k,v] of Object.entries(MEDIA_MAP)){
+    if(k.replace(/\s+/g,'_').replace(/__+/g,'_') === fuzzy)
+      return { ...v, rcbp: isRCBP(nm) };
+  }
+  return null;
+}
+
+/* ── Check if a media name belongs to a section ── */
+function cardInSection(nm, secName){
+  const r = resolveMedia(nm);
+  if(r) return r.sec === secName;
+  // fallback: pattern-based
+  const lo  = nm.toLowerCase().trim();
+  const def = SECT_DEFS[secName];
+  if(!def) return false;
+  // strip page prefix then check
+  const cn = lo.replace(/^pophomenew(\s+rcbp|rcbp)?[_\s]+/,'').replace(/^rcbp_/,'');
+  return def.match.some(k => k.endsWith('_') ? cn.startsWith(k) : (cn===k || cn.startsWith(k+'_')));
+}
+
+/* ── Get display name for a media name ── */
+function getDisplayName(nm, secName){
+  const r = resolveMedia(nm);
+  if(r) return r.name;
+  // fallback: strip page prefix + section prefix
+  const lo = nm.toLowerCase().trim();
+  let cn   = lo.replace(/^pophomenew(\s+rcbp|rcbp)?[_\s]+/,'').replace(/^rcbp_/,'');
+  const def = SECT_DEFS[secName];
+  if(def?.normPrefix && cn.startsWith(def.normPrefix)) cn = cn.slice(def.normPrefix.length);
+  return cn;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   groupSectionCards — combines RCBP + Standard into ONE row each.
+   Uses MEDIA_MAP for name resolution; also handles case variants
+   via .toLowerCase() key so "Hero_Scan" and "hero_scan" merge.
+══════════════════════════════════════════════════════════════ */
+function groupSectionCards(rawRows, secName){
+  const map = new Map(); // key = normalised display name (lowercase)
+  for(const r of rawRows){
+    if(!cardInSection(r.nm, secName)) continue;
+    const dispName = getDisplayName(r.nm, secName);
+    const key      = dispName.toLowerCase().trim();
+    if(!map.has(key)){
+      map.set(key, {
+        cardName: dispName,
+        srcNms:   [],
+        hasRCBP:  false,
+        hasStd:   false,
+        vd: S.dates.map(()=>0),
+        cd: S.dates.map(()=>0),
+      });
+    }
+    const e = map.get(key);
+    e.srcNms.push(r.nm);
+    if(isRCBP(r.nm)) e.hasRCBP=true; else e.hasStd=true;
+    for(let i=0;i<S.dates.length;i++){
+      e.vd[i]+=(r.vd[i]||0);
+      e.cd[i]+=(r.cd[i]||0);
+    }
+  }
+  return [...map.values()];
+}
+
+/* ── date-group helpers ── */
+function extractMonthKey(dateStr){
+  const s=String(dateStr).trim();
+  const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const iso=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(iso) return mn[parseInt(iso[2])-1]+' '+iso[1];
+  for(let i=0;i<mn.length;i++){
+    if(s.toLowerCase().includes(mn[i].toLowerCase())){
+      const yr=s.match(/20\d{2}/); return mn[i]+(yr?' '+yr[0]:'');
+    }
+  }
+  return s.slice(0,7);
+}
+function getDateGroups(){
+  const rd=S.dates.slice(S.drFrom,S.drTo+1);
+  if(S.sectPeriod==='daily') return rd.map((d,i)=>({label:sd(d)||d,fullLabel:d,indices:[S.drFrom+i],isAvg:false}));
+  if(S.sectPeriod==='weekly'){
+    const out=[];
+    for(let i=0;i<rd.length;i+=7){
+      const chunk=rd.slice(i,i+7);
+      out.push({label:`Wk ${Math.floor(i/7)+1}`,
+        fullLabel:`Week ${Math.floor(i/7)+1}: ${chunk[0]}${chunk.length>1?' → '+chunk[chunk.length-1]:''}`,
+        indices:chunk.map((_,j)=>S.drFrom+i+j),isAvg:true});
+    }
+    return out;
+  }
+  const mm=new Map();
+  rd.forEach((d,i)=>{
+    const k=extractMonthKey(d);
+    if(!mm.has(k)) mm.set(k,{label:k,fullLabel:k,indices:[],isAvg:true});
+    mm.get(k).indices.push(S.drFrom+i);
+  });
+  return[...mm.values()];
+}
+function groupVals(obj,indices,isAvg){
+  const tV=indices.reduce((s,i)=>s+(obj.vd[i]||0),0);
+  const tC=indices.reduce((s,i)=>s+(obj.cd[i]||0),0);
+  return{v:isAvg?tV/indices.length:tV, c:isAvg?tC/indices.length:tC, ctr:tV>0?tC/tV:0, tV, tC};
+}
+
+/* ── build the combined date-wise table ── */
+function buildSectTable(cards, title, hdrCls){
+  const groups=getDateGroups();
+  const isAvg =S.sectPeriod!=='daily';
+  if(!cards.length) return`<div class="sect-block" style="margin-bottom:14px">
+    <div class="sect-block-hdr ${hdrCls}">
+      <span class="sect-type-label">${title}</span>
+      <span class="sect-count">0 cards</span>
+    </div><div class="sect-empty">🔍 No cards found — check section keywords or mapping file</div></div>`;
+
+  const withTotals=cards.map(c=>{
+    const tV=groups.reduce((s,g)=>s+g.indices.reduce((ss,i)=>ss+(c.vd[i]||0),0),0);
+    const tC=groups.reduce((s,g)=>s+g.indices.reduce((ss,i)=>ss+(c.cd[i]||0),0),0);
+    return{...c,tV,tC,totCTR:tV>0?tC/tV:0};
+  });
+  const srt=[...withTotals].sort((a,b)=>b.totCTR-a.totCTR);
+  const bestCN=(srt.find(c=>c.tV>=3000&&c.totCTR>=0.10)||{}).cardName||null;
+
+  let h1=`<th class="sth-sticky" rowspan="2">Card Name</th>`;
+  groups.forEach(g=>{
+    const sub=isAvg?`<br><span style="font-size:8px;opacity:.55;font-weight:400">avg/day</span>`:'';
+    h1+=`<th class="sect-th-grp" colspan="3" title="${esc(g.fullLabel)}">${esc(g.label)}${sub}</th>`;
+  });
+  h1+=`<th class="sect-th sect-th-r" rowspan="2" style="min-width:70px;border-left:2px solid rgba(255,255,255,.25);text-align:center">Total<br>CTR%</th>`;
+  h1+=`<th class="sect-th sect-th-tag" rowspan="2">Tag</th>`;
+  let h2='';
+  groups.forEach(()=>{
+    h2+=`<th class="sect-th sect-th-v">Views</th>`;
+    h2+=`<th class="sect-th sect-th-c">Clicks</th>`;
+    h2+=`<th class="sect-th sect-th-r" style="border-right:2px solid rgba(255,255,255,.18)">CTR%</th>`;
+  });
+
+  function cardTag(v,ctr){
+    const hi=ctr>=0.10,hv=v>=3000;
+    if(hi&&hv) return 'Scale'; if(hi&&!hv) return 'Test';
+    if(!hi&&hv) return 'Optimize'; return 'Remove';
+  }
+
+  const trs=srt.map((c,i)=>{
+    const tag=cardTag(c.tV,c.totCTR);
+    const isBest=c.cardName===bestCN;
+    const ctrCls=cc(c.totCTR,c.tV);
+    const srcBadge=c.hasRCBP&&c.hasStd?`<span class="src-badge both">RCBP+Std</span>`:
+                   c.hasRCBP?`<span class="src-badge rcbp">RCBP</span>`:
+                   `<span class="src-badge std">Std</span>`;
+    let cells='';
+    groups.forEach(g=>{
+      const gv=groupVals(c,g.indices,g.isAvg);
+      const gcls=cc(gv.ctr,gv.tV);
+      const vStr=gv.v>=0.5?(isAvg?fD(gv.v):fN(gv.v)):'';
+      const cStr=gv.c>=0.5?(isAvg?fD(gv.c):fN(gv.c)):'';
+      cells+=`<td class="sect-td sect-td-v">${vStr?`<span class="nv">${vStr}</span>`:'<span class="nz">—</span>'}</td>`;
+      cells+=`<td class="sect-td sect-td-c">${cStr?`<span class="nc">${cStr}</span>`:'<span class="nz">—</span>'}</td>`;
+      cells+=`<td class="sect-td sect-td-r" style="border-right:2px solid var(--bdr2)"><span class="nr ${gcls}">${gv.tV>0?fP(gv.ctr):'—'}</span></td>`;
+    });
+    return`<tr class="sect-tr${isBest?' best-card':''}">
+      <td class="sth-sticky-td">
+        ${isBest?`<span class="best-badge">⭐ Best</span>`:''}
+        <span class="sect-card-name">${esc(c.cardName)}</span>
+        <span class="sect-rank-idx">#${i+1} &nbsp;${srcBadge}</span>
+      </td>
+      ${cells}
+      <td class="sect-td sect-td-r" style="border-left:2px solid var(--bdr2);text-align:center">
+        <span class="nr ${ctrCls}">${c.tV>0?fP(c.totCTR):'—'}</span>
+      </td>
+      <td class="sect-td sect-td-tag"><span class="tag-badge tag-${tag.toLowerCase()}">${tag}</span></td>
+    </tr>`;
+  }).join('');
+
+  return`<div class="sect-block" style="margin-bottom:14px">
+    <div class="sect-block-hdr ${hdrCls}">
+      <span class="sect-type-label">${title}</span>
+      <span class="sect-count">${cards.length} card${cards.length!==1?'s':''}</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="sect-tbl">
+        <thead class="sect-thead"><tr>${h1}</tr><tr>${h2}</tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ── render full section panel ── */
+function renderSectionPanel(secName){
+  const f      =filtered();
+  const grouped=groupSectionCards(f,secName);
+  const groups =getDateGroups();
+  const withTot=grouped.map(c=>{
+    const tV=groups.reduce((s,g)=>s+g.indices.reduce((ss,i)=>ss+(c.vd[i]||0),0),0);
+    const tC=groups.reduce((s,g)=>s+g.indices.reduce((ss,i)=>ss+(c.cd[i]||0),0),0);
+    return{...c,tV,tC};
+  });
+  const totV  =withTot.reduce((s,c)=>s+c.tV,0);
+  const totC  =withTot.reduce((s,c)=>s+c.tC,0);
+  const totCTR=totV>0?totC/totV:0;
+  const days  =S.drTo-S.drFrom+1;
+  const srcRows=f.filter(r=>cardInSection(r.nm,secName));
+  const rcbpCnt=srcRows.filter(r=>isRCBP(r.nm)).length;
+  const stdCnt =srcRows.filter(r=>!isRCBP(r.nm)).length;
+
+  const pBtns=['daily','weekly','monthly'].map(p=>
+    `<button class="sp-btn${S.sectPeriod===p?' on':''}" onclick="setSectPeriod('${p}')">
+       ${p==='daily'?'Daily':p==='weekly'?'Weekly Avg':'Monthly Avg'}
+     </button>`).join('');
+
+  const tableHTML=buildSectTable(grouped,`${esc(secName)} — All Cards`,'combined-hdr');
+
+  g('sect-panel').innerHTML=`
+    <div class="sect-header">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div class="sect-title">
+          📊 Section — <strong>${esc(secName)}</strong>
+          <span style="font-size:11px;font-weight:400;color:var(--txt2);margin-left:6px">
+            ${days} day${days!==1?'s':''}
+          </span>
+        </div>
+        <div class="sp-grp">${pBtns}</div>
+      </div>
+      <div class="sect-meta">
+        <div class="sect-stat"><span class="sect-stat-l">Unique Cards</span><span class="sect-stat-v" style="color:var(--acc)">${grouped.length}</span></div>
+        <div class="sect-stat"><span class="sect-stat-l">RCBP Sources</span><span class="sect-stat-v" style="color:var(--cA)">${rcbpCnt}</span></div>
+        <div class="sect-stat"><span class="sect-stat-l">Std Sources</span><span class="sect-stat-v" style="color:var(--grn)">${stdCnt}</span></div>
+        <div class="sect-stat"><span class="sect-stat-l">Combined Views</span><span class="sect-stat-v" style="color:var(--v-txt)">${fN(totV)}</span></div>
+        <div class="sect-stat"><span class="sect-stat-l">Combined Clicks</span><span class="sect-stat-v" style="color:var(--c-txt)">${fN(totC)}</span></div>
+        <div class="sect-stat"><span class="sect-stat-l">Section CTR</span><span class="sect-stat-v ${cc(totCTR,totV)}">${totV>0?fP(totCTR):'—'}</span></div>
+      </div>
+      <div class="sect-legend">
+        <span class="sect-legend-lbl">Tags:</span>
+        <span class="tag-badge tag-scale">Scale</span><span>CTR≥10%+Views≥3k</span>
+        <span style="color:var(--bdr2);font-weight:700">·</span>
+        <span class="tag-badge tag-test">Test</span><span>CTR≥10%,&lt;3k</span>
+        <span style="color:var(--bdr2);font-weight:700">·</span>
+        <span class="tag-badge tag-optimize">Optimize</span><span>Views≥3k,CTR&lt;10%</span>
+        <span style="color:var(--bdr2);font-weight:700">·</span>
+        <span class="tag-badge tag-remove">Remove</span><span>Low+Low</span>
+        <span style="margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--txt3)">
+          RCBP + Standard combined per date
+        </span>
+      </div>
+    </div>
+    ${tableHTML}
+  `;
+  g('rchip').innerHTML=`<strong>${grouped.length}</strong> cards · ${esc(secName)}`;
+}
+
+function setSectPeriod(p){ S.sectPeriod=p; if(S.section) renderSectionPanel(S.section); }
+
+function onSectionChange(val){
+  S.section=val;
+  const panel=g('sect-panel'),twrap=g('twrap'),selEl=g('sect-sel');
+  if(val){ panel.style.display='block'; twrap.style.display='none'; selEl.classList.add('sect-active'); renderSectionPanel(val); }
+  else   { panel.style.display='none';  twrap.style.display='block'; selEl.classList.remove('sect-active'); render(); }
+}
+
 
 </script>
 </body>
